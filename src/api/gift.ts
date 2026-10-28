@@ -120,6 +120,9 @@ export function getGiftExchangeTokenApi(id: number): Promise<GiftExchangeTokenRe
 
 /**
  * 学生发起礼品兑换 (POST /api/gift/exchange)
+ *
+ * <p>同步通道：同步扣库存与积分并直接生成提货码。移动端详情页已改走秒杀通道
+ * （{@link seckillExchangeApi}），此接口保留给不支持排队的场景与后台工具。
  */
 export function exchangeGiftApi(params: GiftExchangeParams): Promise<GiftExchangeResult> {
   const payload: GiftExchangeParams = {
@@ -130,6 +133,56 @@ export function exchangeGiftApi(params: GiftExchangeParams): Promise<GiftExchang
     url: '/gift/exchange',
     method: 'POST',
     data: payload
+  })
+}
+
+/** 秒杀结果三态：排队中 / 落库成功 / 已确定失败 */
+export type SeckillResultStatus = 'PROCESSING' | 'SUCCESS' | 'FAILED'
+
+export interface SeckillResult {
+  status: SeckillResultStatus
+  /** status=FAILED 时的失败原因，可直接展示给学生 */
+  failReason?: string
+  orderId?: number
+  orderNo?: string
+  pickupCode?: string
+  giftId?: number
+  giftName?: string
+  quantity?: number
+  pointsCost?: number
+  remainPoints?: number
+  createTime?: string
+}
+
+/**
+ * 秒杀通道下单 (POST /api/seckill/exchange)
+ *
+ * <p>同步段只做 Redis 原子预扣 + 发件箱落库，订单由 MQ 异步落库；
+ * 返回的 pickupCode 为占位值 QUEUED，真实提货码需轮询 {@link getSeckillResultApi} 获取。
+ * 请求必须携带稳定的 requestId：同一次兑换意图重试要复用，成功后重置。
+ */
+export function seckillExchangeApi(params: GiftExchangeParams): Promise<GiftExchangeResult> {
+  const payload: GiftExchangeParams = {
+    ...params,
+    requestId: params.requestId && params.requestId.trim() ? params.requestId.trim() : generateExchangeRequestId()
+  }
+  return request<GiftExchangeResult>({
+    url: '/seckill/exchange',
+    method: 'POST',
+    data: payload
+  })
+}
+
+/**
+ * 轮询秒杀订单处理结果 (GET /api/seckill/result/{requestId})
+ *
+ * <p>返回三态：PROCESSING 继续轮询、SUCCESS 取提货码、FAILED 取失败原因。
+ * 服务端已保证「确定不会落库」时一定返回 FAILED，不会再出现永久排队。
+ */
+export function getSeckillResultApi(requestId: string): Promise<SeckillResult> {
+  return request<SeckillResult>({
+    url: `/seckill/result/${encodeURIComponent(requestId)}`,
+    method: 'GET'
   })
 }
 

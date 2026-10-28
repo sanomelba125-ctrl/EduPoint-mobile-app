@@ -6,10 +6,12 @@ import { storeToRefs } from 'pinia'
 import {
   getGiftDetailApi,
   getGiftExchangeTokenApi,
-  exchangeGiftApi,
+  seckillExchangeApi,
+  getSeckillResultApi,
   generateExchangeRequestId,
   type GiftItem,
-  type GiftExchangeResult
+  type GiftExchangeResult,
+  type SeckillResult
 } from '@/api/gift'
 import { resolveImageUrl } from '@/utils/image'
 
@@ -112,6 +114,47 @@ const adjustQty = (delta: number) => {
   quantity.value = next
 }
 
+/**
+ * 秒杀结果轮询参数：单次间隔 1 秒、最多 15 次。
+ * 服务端落库实测在毫秒级完成，15 秒窗口足以覆盖正常排队；
+ * 超出窗口不代表失败，订单可能仍在处理，提示用户去「我的订单」查看。
+ */
+const SECKILL_POLL_INTERVAL_MS = 1000
+const SECKILL_POLL_MAX_ATTEMPTS = 15
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * 轮询秒杀订单落库结果。
+ * - SUCCESS：返回订单结果（含真实提货码）
+ * - FAILED：抛出带 seckillFailed 标记的错误，调用方提示原因并重置兑换意图
+ * - 网络抖动：继续重试，不把瞬时失败当成终局
+ * - 超出轮询窗口：抛出带 seckillTimeout 标记的错误，保留 requestId 以便重试时幂等命中
+ */
+const pollSeckillResult = async (reqId: string): Promise<SeckillResult> => {
+  for (let attempt = 0; attempt < SECKILL_POLL_MAX_ATTEMPTS; attempt++) {
+    await sleep(SECKILL_POLL_INTERVAL_MS)
+    let res: SeckillResult
+    try {
+      res = await getSeckillResultApi(reqId)
+    } catch (e) {
+      // 单次查询失败（网络抖动/服务重启）不代表订单失败，继续下一轮
+      continue
+    }
+    if (res && res.status === 'SUCCESS') {
+      return res
+    }
+    if (res && res.status === 'FAILED') {
+      const failure: any = new Error(res.failReason || '兑换未成功，请稍后重试')
+      failure.seckillFailed = true
+      throw failure
+    }
+  }
+  const timeout: any = new Error('TIMEOUT')
+  timeout.seckillTimeout = true
+  throw timeout
+}
+
 const handleExchange = async () => {
   if (!gift.value || submitting.value || confirming.value) return
   if (!canExchange.value) {
@@ -148,37 +191,65 @@ const handleExchange = async () => {
     success: async (res) => {
       if (!res.confirm) return
       submitting.value = true
+      // 轮询必须复用与下单完全相同的兑换意图标识；只有确认成功后才重置
+      const currentRequestId = requestId.value
+      const currentQuantity = quantity.value
       try {
-        const result = await exchangeGiftApi({
-          requestId: requestId.value,
+        // 秒杀通道：同步段只做 Redis 原子预扣与事务性发件箱落库，
+        // 订单由 MQ 异步落库，因此这里拿到的是受理结果（pickupCode=QUEUED）而不是提货码
+        await seckillExchangeApi({
+          requestId: currentRequestId,
           exchangeToken: exchangeToken.value,
           giftId: gift.value!.id,
-          quantity: quantity.value,
+          quantity: currentQuantity,
           receiverName: finalName,
           receiverPhone: finalPhone,
           receiverAddress: finalAddress
         })
+
+        // 轮询到终局：SUCCESS 拿真实提货码，FAILED 拿明确失败原因，超时提示去订单页查看
+        const finalResult = await pollSeckillResult(currentRequestId)
 
         // 本次兑换意图已完成，重置幂等标识，下一次兑换获取新标识与 Token
         requestId.value = generateExchangeRequestId()
         fetchToken()
 
         // 核心亮点：全局更新 Pinia 中的用户可用积分
-        // 余额以服务端回传权威值为准，避免本地推算与服务端实际扣减漂移
-        userStore.updatePoints(result.remainPoints - userStore.userInfo.currentPoints)
+        // 余额以服务端落库后的权威值为准，避免本地推算与服务端实际扣减漂移
+        const remainPoints = typeof finalResult.remainPoints === 'number'
+          ? finalResult.remainPoints
+          : currentPoints.value - totalCost.value
+        userStore.updatePoints(remainPoints - currentPoints.value)
         if (gift.value) {
-          gift.value.stock = Math.max(0, gift.value.stock - quantity.value)
+          gift.value.stock = Math.max(0, gift.value.stock - currentQuantity)
         }
 
-        exchangeResult.value = result
+        exchangeResult.value = {
+          orderNo: finalResult.orderNo || '',
+          pickupCode: finalResult.pickupCode || '',
+          pointsCost: typeof finalResult.pointsCost === 'number' ? finalResult.pointsCost : totalCost.value,
+          remainPoints,
+          giftName: finalResult.giftName || gift.value?.name || '',
+          quantity: typeof finalResult.quantity === 'number' ? finalResult.quantity : currentQuantity
+        }
         showSuccessModal.value = true
       } catch (err: any) {
-        const msg = err.message && (err.message.includes('重新进入') || err.message.includes('令牌已失效'))
-          ? '防重令牌已刷新，请再次点击兑换！'
-          : (err.message || '兑换失败，请稍后重试')
-        uni.showToast({ title: msg, icon: 'none' })
-        // 令牌可能已失效或被消耗，重试前自动刷新
-        fetchToken()
+        if (err && err.seckillTimeout) {
+          // 订单可能仍在处理：保留 requestId，用户重试会命中同一兑换意图而不会重复下单
+          uni.showToast({ title: '订单仍在处理中，请稍后在「我的订单」查看', icon: 'none', duration: 3000 })
+        } else if (err && err.seckillFailed) {
+          // 服务端已确定不会落库：换一个新的兑换意图，允许用户重新兑换
+          uni.showToast({ title: err.message || '兑换未成功，请稍后重试', icon: 'none', duration: 3000 })
+          requestId.value = generateExchangeRequestId()
+          fetchToken()
+        } else {
+          const msg = err?.message && (err.message.includes('重新进入') || err.message.includes('令牌已失效'))
+            ? '防重令牌已刷新，请再次点击兑换！'
+            : (err?.message || '兑换失败，请稍后重试')
+          uni.showToast({ title: msg, icon: 'none' })
+          // 令牌可能已失效或被消耗，重试前自动刷新
+          fetchToken()
+        }
       } finally {
         submitting.value = false
       }
@@ -320,7 +391,7 @@ onLoad((query: any) => {
             : currentPoints < totalCost
             ? '可用积分不足'
             : submitting
-            ? '兑换处理中...'
+            ? '排队落库中...'
             : '立即确认兑换'
         }}
       </button>
