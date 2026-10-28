@@ -30,6 +30,8 @@ const activity = ref<ActivityItem | null>(null)
 const userLocation = ref<AMapLocationResult | null>(null)
 const locatingUser = ref(false)
 const distanceToActivity = ref<number | null>(null)
+// 是否只拿到城市级粗略定位（IP 定位 / 城市中心兜底），此时距离仅作展示、不可用于围栏判定
+const locationApproximate = ref(false)
 const isNavigating = ref(false)
 const navMapVisible = ref(false)
 const navMapLoading = ref(false)
@@ -83,6 +85,7 @@ const refreshUserLocation = async (silent = false): Promise<boolean> => {
   try {
     const loc = await getCurrentAMapLocation()
     userLocation.value = loc
+    locationApproximate.value = !loc.precise
     const dist = getAMapDistance(
       loc.latitude,
       loc.longitude,
@@ -91,7 +94,8 @@ const refreshUserLocation = async (silent = false): Promise<boolean> => {
     )
     distanceToActivity.value = dist
     // 如果地图已打开，更新定位标记；仅在首次未生成路线时绘制路线，避免周期刷新触发地图动画跳变
-    if (navMapVisible.value && mapInstance) {
+    // 城市级坐标不画"我的位置"，避免把城市中心标成用户实际位置
+    if (navMapVisible.value && mapInstance && loc.precise) {
       updateUserMarker(loc)
       if (!navRouteInfo.value) {
         drawNavigationRoute()
@@ -101,6 +105,7 @@ const refreshUserLocation = async (silent = false): Promise<boolean> => {
   } catch (err: any) {
     userLocation.value = null
     distanceToActivity.value = null
+    locationApproximate.value = false
     if (!silent) {
       uni.showToast({ title: getApiErrorMessage(err, '获取当前定位失败，请检查定位权限'), icon: 'none' })
     }
@@ -112,9 +117,11 @@ const refreshUserLocation = async (silent = false): Promise<boolean> => {
 
 /**
  * 是否已进入考勤打卡圈
+ * 城市级粗略定位（IP/城市中心）误差可达数公里，一律不认定为已进入围栏
  */
 const isWithinFence = computed(() => {
   if (!activity.value || !activity.value.locationCheckEnabled) return true
+  if (locationApproximate.value) return false
   if (distanceToActivity.value === null) return false
   return distanceToActivity.value <= (activity.value.locationRadius || 500)
 })
@@ -220,9 +227,11 @@ const stopNavigation = () => {
  */
 const openExternalNav = () => {
   if (!activity.value) return
+  // 城市级坐标不能当导航起点，直接交给高德用其自身的实时定位
+  const preciseOrigin = userLocation.value && userLocation.value.precise ? userLocation.value : null
   openAMapNavigation({
-    fromLng: userLocation.value?.longitude,
-    fromLat: userLocation.value?.latitude,
+    fromLng: preciseOrigin?.longitude,
+    fromLat: preciseOrigin?.latitude,
     toLng: Number(activity.value.longitude),
     toLat: Number(activity.value.latitude),
     toName: activity.value.locationName || '活动打卡点',
@@ -358,6 +367,15 @@ const drawNavigationRoute = async () => {
   if (!mapInstance || !activity.value || !userLocation.value) return
   const AMap = window.AMap
   if (!AMap) return
+
+  // 城市级坐标当起点会画出一条从城市中心出发的错误路线，不如不画
+  if (!userLocation.value.precise) {
+    if (isValidCoordinatePair(activity.value.longitude, activity.value.latitude)) {
+      mapInstance.setZoomAndCenter(15, [Number(activity.value.longitude), Number(activity.value.latitude)])
+    }
+    uni.showToast({ title: '仅获取到城市级定位，请开启精确定位后再规划路线', icon: 'none' })
+    return
+  }
 
   const userLng = Number(userLocation.value.longitude)
   const userLat = Number(userLocation.value.latitude)
@@ -517,6 +535,13 @@ const focusMyLocation = () => {
         mapInstance.setZoomAndCenter(17, [Number(userLocation.value.longitude), Number(userLocation.value.latitude)])
       }
     })
+    return
+  }
+  if (!userLocation.value.precise) {
+    uni.showToast({ title: '仅获取到城市级定位，无法精确定位到你的位置', icon: 'none' })
+    if (activity.value && isValidCoordinatePair(activity.value.longitude, activity.value.latitude)) {
+      mapInstance.setZoomAndCenter(14, [Number(activity.value.longitude), Number(activity.value.latitude)])
+    }
     return
   }
   mapInstance.setZoomAndCenter(17, [Number(userLocation.value.longitude), Number(userLocation.value.latitude)])
@@ -978,6 +1003,9 @@ onUnmounted(() => {
                   <view v-if="!hasUserDistance" class="dist-status-main blue-text">
                     尚未获取当前位置，点击刷新或开始导航后授权定位
                   </view>
+                  <view v-else-if="locationApproximate" class="dist-status-main orange-text">
+                    仅获取到城市级定位（距打卡点约 {{ formattedDistance }}）· 无法用于现场打卡
+                  </view>
                   <view v-else-if="isWithinFence" class="dist-status-main green-text">
                     已进入打卡核验范围 (距打卡点约 {{ formattedDistance }})
                   </view>
@@ -986,7 +1014,7 @@ onUnmounted(() => {
                   </view>
                 </template>
                 <view class="dist-status-sub">
-                  我的定位: {{ userLocation?.formattedAddress || '尚未获取，请允许定位权限后刷新' }}
+                  我的定位: {{ userLocation?.formattedAddress || '尚未获取，请允许定位权限后刷新' }}{{ locationApproximate ? '（城市级粗略定位）' : '' }}
                 </view>
               </view>
             </view>
@@ -1867,6 +1895,10 @@ onUnmounted(() => {
 
 .blue-text {
   color: #1d4ed8;
+}
+
+.orange-text {
+  color: #b45309;
 }
 
 .dist-status-sub {

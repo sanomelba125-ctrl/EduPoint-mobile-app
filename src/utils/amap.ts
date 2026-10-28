@@ -91,6 +91,14 @@ export function loadAMapSDK(): Promise<any> {
   return amapLoadPromise
 }
 
+/**
+ * 定位来源：
+ * - DEVICE_GPS：浏览器原生 / 小程序 / App 系统定位，真实设备坐标
+ * - AMAP_GPS：高德 Geolocation 返回的非 IP 定位结果
+ * - CITY_CENTER：城市中心兜底（IP 定位或 CitySearch），**只是城市级粗略位置**
+ */
+export type AMapLocationSource = 'DEVICE_GPS' | 'AMAP_GPS' | 'CITY_CENTER'
+
 export interface AMapLocationResult {
   latitude: number
   longitude: number
@@ -102,7 +110,37 @@ export interface AMapLocationResult {
   township?: string
   street?: string
   streetNumber?: string
-  source: 'DEVICE_GPS'
+  source: AMapLocationSource
+  /**
+   * 是否为精确位置。false 表示只拿到城市级粗略坐标（IP 定位或城市中心兜底），
+   * 严禁用于考勤围栏、现场打卡等需要真实位置的判定。
+   */
+  precise: boolean
+}
+
+/**
+ * 城市级定位的精度阈值（米）。高德 IP 定位的 accuracy 通常是数千米级，
+ * 而室内 WiFi 定位一般在 500 米以内，3000 米作为分界线可避免误伤正常定位。
+ */
+export const CITY_LEVEL_ACCURACY_THRESHOLD = 3000
+
+/**
+ * 判定高德定位结果的可信等级。
+ *
+ * 高德 `Geolocation` 在拿不到设备定位时会退回 IP 定位（`location_type === 'ip'`），
+ * 此时 status 依然是 complete、坐标落在城市中心，误差可达数公里。
+ * 这类结果必须标记为 CITY_CENTER，不能当成设备 GPS 使用。
+ */
+export function classifyAMapLocation(
+  locationType: unknown,
+  accuracy: unknown
+): { source: AMapLocationSource; precise: boolean } {
+  const type = String(locationType ?? '').trim().toLowerCase()
+  const acc = Number(accuracy)
+  const cityLevel = type === 'ip' || (Number.isFinite(acc) && acc > CITY_LEVEL_ACCURACY_THRESHOLD)
+  return cityLevel
+    ? { source: 'CITY_CENTER', precise: false }
+    : { source: 'AMAP_GPS', precise: true }
 }
 
 /**
@@ -219,7 +257,14 @@ export function wgs84ToGcj02(lng: number, lat: number): [number, number] {
 }
 
 /**
- * 获取设备真实定位。定位失败时必须抛错，不能用活动打卡点冒充当前位置。
+ * 获取设备真实定位。
+ *
+ * 返回结果的 `precise` 字段用于区分定位等级：
+ * - `precise: true`：设备/系统 GPS 精确坐标，可用于考勤围栏判定；
+ * - `precise: false`：只拿到城市级粗略坐标（IP 定位或城市中心兜底），仅供地图展示，
+ *   **调用方必须拒绝把它用于打卡、围栏判定等强校验场景**。
+ *
+ * 完全失败时抛错，绝不用活动打卡点或其他坐标冒充当前位置。
  */
 export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
   await ensureLocationAuthorization()
@@ -250,7 +295,8 @@ export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
             longitude: Number(lng.toFixed(6)),
             accuracy: navPos.coords.accuracy,
             formattedAddress: addr,
-            source: 'DEVICE_GPS'
+            source: 'DEVICE_GPS',
+            precise: true
           }
         }
       }
@@ -269,7 +315,9 @@ export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
           timeout: 4000,
           needAddress: true,
           extensions: 'all',
-          getCityWhenFail: true
+          // 关闭失败自动回退：该选项会让高德直接返回 IP 城市中心坐标，
+          // 与真实 GPS 混在一起无法区分，改为显式走下方的城市级兜底并打标记。
+          getCityWhenFail: false
         })
         geolocation.getCurrentPosition((status: string, result: any) => {
           if (status === 'complete' && result && (result.position || result.center)) {
@@ -281,7 +329,8 @@ export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
                   position: cityResult.center || cityResult.position,
                   formattedAddress: cityResult.province ? `${cityResult.province}${cityResult.city || ''}` : '当前城市中心',
                   city: cityResult.city,
-                  province: cityResult.province
+                  province: cityResult.province,
+                  cityCenterFallback: true
                 })
               } else {
                 try {
@@ -296,7 +345,8 @@ export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
                           position: [cLng, cLat],
                           formattedAddress: cResult.city || cResult.province || '当前城市',
                           city: cResult.city,
-                          province: cResult.province
+                          province: cResult.province,
+                          cityCenterFallback: true
                         })
                       } else {
                         rej(new Error(result?.message || '高德定位服务未就绪'))
@@ -319,12 +369,20 @@ export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
         const lng = Number(rawLng)
         const lat = Number(rawLat)
         if (isValidCoordinatePair(lng, lat)) {
+          // 兜底路径拿到的永远是城市中心点；正常路径还要再按 location_type / accuracy 判一次可信度
+          const verdict =
+            aMapLoc.cityCenterFallback === true
+              ? ({ source: 'CITY_CENTER', precise: false } as const)
+              : classifyAMapLocation(aMapLoc.location_type ?? aMapLoc.locationType, aMapLoc.accuracy)
           return {
             latitude: Number(lat.toFixed(6)),
             longitude: Number(lng.toFixed(6)),
             accuracy: Number(aMapLoc.accuracy) || undefined,
             formattedAddress: aMapLoc.formattedAddress || `经度:${lng.toFixed(4)}, 纬度:${lat.toFixed(4)}`,
-            source: 'DEVICE_GPS'
+            city: aMapLoc.city,
+            province: aMapLoc.province,
+            source: verdict.source,
+            precise: verdict.precise
           }
         }
       }
@@ -380,7 +438,8 @@ export async function getCurrentAMapLocation(): Promise<AMapLocationResult> {
           longitude: Number(longitude.toFixed(6)),
           accuracy: Number(result.accuracy) || undefined,
           formattedAddress: formattedAddress || `经度:${longitude.toFixed(4)}, 纬度:${latitude.toFixed(4)}`,
-          source: 'DEVICE_GPS'
+          source: 'DEVICE_GPS',
+          precise: true
         })
       },
       fail: (error: any) => {

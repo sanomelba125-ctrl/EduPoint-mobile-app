@@ -34,6 +34,10 @@ const amapAddress = ref<string>('正在获取设备 GPS 定位...')
 const amapLoading = ref<boolean>(false)
 const gpsFailed = ref<boolean>(false)
 const isMockLocationActive = ref<boolean>(false)
+// 当前坐标是否为设备级精确位置；城市级兜底坐标一律 false，禁止参与打卡校验
+const gpsPrecise = ref<boolean>(false)
+// 本次定位是否只拿到城市级粗略坐标（用于给出针对性提示，而不是笼统的"定位失败"）
+const cityOnlyLocation = ref<boolean>(false)
 
 // 考勤成功结果弹窗
 const showSuccessModal = ref(false)
@@ -65,13 +69,26 @@ const updateGpsDistance = async (silent = false): Promise<boolean> => {
   if (!activity.value) return false
   if (amapLoading.value) return false
   amapLoading.value = true
+  // 本次调用是否因为"只有城市级坐标"而失败，用于区分提示文案
+  let cityOnly = false
 
   try {
     const loc = await getCurrentAMapLocation()
 
+    // 城市级兜底坐标（IP 定位 / 城市中心）看起来像合法经纬度，但误差可达数公里，
+    // 一旦拿它算围栏距离，就会出现"人在家里也能打卡成功"。这里直接 fail-closed。
+    if (!loc.precise) {
+      cityOnly = true
+      throw new Error(
+        `仅获取到城市级定位（${loc.city || loc.province || '当前城市'}），无法用于现场打卡，请开启系统 GPS 精确定位后重试`
+      )
+    }
+
     currentLat.value = loc.latitude
     currentLon.value = loc.longitude
     amapAddress.value = loc.formattedAddress
+    gpsPrecise.value = true
+    cityOnlyLocation.value = false
     isMockLocationActive.value = false
     gpsFailed.value = false
     calcDist()
@@ -86,6 +103,9 @@ const updateGpsDistance = async (silent = false): Promise<boolean> => {
       currentLat.value = Number(activity.value.latitude)
       currentLon.value = Number(activity.value.longitude)
       amapAddress.value = activity.value.locationAddress || activity.value.locationName || '活动考勤基准点(测试模拟)'
+      // 模拟坐标不是真实设备位置，只用于开发联调，提交前必须被拦住
+      gpsPrecise.value = false
+      cityOnlyLocation.value = false
       isMockLocationActive.value = true
       gpsFailed.value = false
       calcDist()
@@ -96,11 +116,15 @@ const updateGpsDistance = async (silent = false): Promise<boolean> => {
     }
     currentLat.value = null
     currentLon.value = null
+    gpsPrecise.value = false
+    cityOnlyLocation.value = cityOnly
     distanceToCenter.value = null
     isWithinRadius.value = false
     isMockLocationActive.value = false
     gpsFailed.value = true
-    amapAddress.value = '未获取到现场 GPS 定位，请检查设备定位权限'
+    amapAddress.value = cityOnly
+      ? err?.message || '仅获取到城市级定位，无法用于打卡'
+      : '未获取到现场 GPS 定位，请检查设备定位权限'
     if (!silent) {
       uni.showToast({ title: getApiErrorMessage(err, '获取现场定位失败，请允许定位权限'), icon: 'none' })
     }
@@ -311,6 +335,17 @@ const doCheckin = async (qrNonce: string, qrSign: string, qrActivityId = actId.v
 
     // 若活动启用了现场地理围栏强校验，提交前强制检查设备合法 GPS
     if (activity.value?.locationCheckEnabled) {
+      // 显式开启开发模拟时才放行模拟基准点，其余情况必须是设备级精确坐标
+      const mockAllowed = import.meta.env.VITE_ENABLE_MOCK_LOCATION === 'true' && isMockLocationActive.value
+      if (!gpsPrecise.value && !mockAllowed) {
+        uni.hideLoading()
+        uni.showToast({ title: '仅获取到城市级定位，无法打卡，请开启 GPS 后重试', icon: 'none' })
+        // 校验未通过也要解锁扫码器，否则取景框会永久停在"扫描成功"且不再响应
+        setTimeout(() => {
+          scanLocked.value = false
+        }, 2500)
+        return
+      }
       if (currentLat.value === null || currentLon.value === null || !isValidCoordinatePair(currentLon.value, currentLat.value)) {
         uni.hideLoading()
         uni.showToast({ title: '未获取到现场 GPS 定位，无法打卡', icon: 'none' })
@@ -478,8 +513,8 @@ onLoad(async (query: any) => {
               <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z"/>
             </svg>
             <text class="amap-brand-title">考勤 GPS 定位</text>
-            <text class="amap-tag-pill" :class="{ 'amap-tag-mock': isMockLocationActive }">
-              {{ isMockLocationActive ? '模拟坐标(调试)' : '硬件定位' }}
+            <text class="amap-tag-pill" :class="{ 'amap-tag-mock': isMockLocationActive, 'amap-tag-city': cityOnlyLocation }">
+              {{ isMockLocationActive ? '模拟坐标(调试)' : cityOnlyLocation ? '城市级定位(不可打卡)' : '硬件定位' }}
             </text>
           </view>
           <view class="amap-mode-tabs">
@@ -514,7 +549,8 @@ onLoad(async (query: any) => {
           </text>
         </view>
         <view v-else class="amap-status-strip">
-          <text v-if="gpsFailed" class="status-warn">未获取到定位，请检查定位权限后点击【刷新定位】</text>
+          <text v-if="cityOnlyLocation" class="status-warn">城市级定位无法用于打卡，请开启系统 GPS 精确定位后点击【刷新定位】</text>
+          <text v-else-if="gpsFailed" class="status-warn">未获取到定位，请检查定位权限后点击【刷新定位】</text>
           <text v-else class="status-warn">GPS 定位初始化中，可点击右上角【刷新定位】</text>
         </view>
       </view>
@@ -733,6 +769,12 @@ onLoad(async (query: any) => {
   background-color: rgba(245, 158, 11, 0.2);
   color: #fbbf24;
   border: 1px dashed rgba(251, 191, 36, 0.6);
+}
+
+.amap-tag-pill.amap-tag-city {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px dashed rgba(248, 113, 113, 0.6);
 }
 
 .amap-mode-tabs {
