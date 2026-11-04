@@ -43,6 +43,11 @@ export function loadAMapSDK(): Promise<any> {
     return amapLoadPromise
   }
 
+  if (!AMAP_CONFIG.key) {
+    console.warn('[AMap] 未配置 VITE_AMAP_KEY，跳过高德地图 SDK 加载')
+    return Promise.reject(new Error('未配置高德地图 API Key (VITE_AMAP_KEY)'))
+  }
+
   amapLoadPromise = new Promise((resolve, reject) => {
     // 注入高德安全密钥（必须在引入 JS 之前注入）
     window._AMapSecurityConfig = {
@@ -77,11 +82,13 @@ export function loadAMapSDK(): Promise<any> {
           resolve(window.AMap)
         })
       } else {
+        amapLoadPromise = null
         reject(new Error('高德地图 SDK 加载失败'))
       }
     }
 
     script.onerror = (err) => {
+      amapLoadPromise = null
       reject(new Error('加载高德地图脚本网络异常: ' + String(err)))
     }
 

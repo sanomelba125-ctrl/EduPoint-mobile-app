@@ -50,12 +50,16 @@
 # 1. 安装项目依赖
 npm install
 
-# 2. 运行为 H5 移动网页版 (推荐本地开发使用，监听 5173 端口)
+# 2. 配置环境变量 (可选，若需使用高德地图定位与考勤打卡)
+# 复制 .env.example 为 .env.local 并配置 VITE_AMAP_KEY 与 VITE_AMAP_SECURITY_JS_CODE
+cp .env.example .env.local
+
+# 3. 运行为 H5 移动网页版 (推荐本地开发使用，监听 5173 端口)
 npm run dev:h5
 
-# 3. 编译为微信小程序版 (编译产物在 dist/dev/mp-weixin，可在微信开发者工具中导入)
+# 4. 编译为微信小程序版 (编译产物在 dist/dev/mp-weixin，可在微信开发者工具中导入)
 npm run dev:mp-weixin
 
-# 4. 生产环境打包
+# 5. 生产环境打包
 npm run build:h5
 ```
