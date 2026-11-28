@@ -1,14 +1,63 @@
 import { useUserStore } from '@/stores/user'
+import { getStudentProfileApi } from '@/api/auth'
+import type { ApiError } from '@/utils/request'
+
+type WsConnectionState = 'IDLE' | 'CONNECTING' | 'OPEN'
 
 let socketTask: UniApp.SocketTask | null = null
-let isConnected = false
-let reconnectTimer: any = null
+let connectionState: WsConnectionState = 'IDLE'
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let heartbeatTimer: ReturnType<typeof setInterval> | null = null
+let reconnectAttempts = 0
+const MAX_RECONNECT_ATTEMPTS = 5
+const HEARTBEAT_INTERVAL_MS = 30000
+const WS_HEARTBEAT_PING = 'ping'
+const WS_HEARTBEAT_PONG = 'pong'
+let isManualClose = false
+let hasOpenedInCurrentAttempt = false
+let awaitingPong = false
+let connectionEpoch = 0
 
 /**
  * 子协议标记，必须与后端 WebSocketConstants.PROTOCOL_MARKER 保持一致。
  * 浏览器 WebSocket 无法自定义请求头，因此用 [标记, token] 两个子协议把登录凭据带给服务端。
  */
 const WS_SUB_PROTOCOL_MARKER = 'satoken'
+
+function stopHeartbeat() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer)
+    heartbeatTimer = null
+  }
+}
+
+function startHeartbeat(
+  epoch: number,
+  currentTask: UniApp.SocketTask,
+  studentId: number | string
+) {
+  stopHeartbeat()
+  heartbeatTimer = setInterval(() => {
+    if (epoch !== connectionEpoch || socketTask !== currentTask || connectionState !== 'OPEN') {
+      stopHeartbeat()
+      return
+    }
+    if (awaitingPong) {
+      console.warn('[Mobile WS] 上一周期未收到 pong 响应，判定连接半开假死并重连')
+      handleConnectionDrop(epoch, studentId, false, true)
+      return
+    }
+    awaitingPong = true
+    currentTask.send({
+      data: WS_HEARTBEAT_PING,
+      fail: (err) => {
+        if (epoch !== connectionEpoch || socketTask !== currentTask) return
+        console.warn('[Mobile WS] 心跳发送失败，主动断连重连:', err)
+        handleConnectionDrop(epoch, studentId, false, true)
+      }
+    })
+  }, HEARTBEAT_INTERVAL_MS)
+}
 
 /**
  * 获取当前环境的 WebSocket 服务器连接地址
@@ -54,45 +103,73 @@ export function initStudentWebSocket(studentId?: number | string | null) {
     return
   }
 
-  if (socketTask && isConnected) {
+  if (connectionState === 'CONNECTING' || connectionState === 'OPEN') {
     return
   }
+
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+
+  const epoch = ++connectionEpoch
+  connectionState = 'CONNECTING'
+  isManualClose = false
+  hasOpenedInCurrentAttempt = false
+  awaitingPong = false
 
   const url = getWebSocketUrl(uid)
   console.log('[Mobile WS] 正在连接:', url)
 
+  let currentTask: UniApp.SocketTask | null = null
   try {
-    socketTask = uni.connectSocket({
+    currentTask = uni.connectSocket({
       url,
       protocols: [WS_SUB_PROTOCOL_MARKER, token],
       success: () => {
         console.log('[Mobile WS] 发起连接成功')
       },
       fail: (err) => {
+        if (epoch !== connectionEpoch || (currentTask && socketTask && socketTask !== currentTask)) return
         console.warn('[Mobile WS] 发起连接失败:', err)
-        scheduleReconnect(uid)
+        handleConnectionDrop(epoch, uid, !hasOpenedInCurrentAttempt)
       }
     })
+    socketTask = currentTask
 
-    if (!socketTask) return
+    if (!currentTask) {
+      handleConnectionDrop(epoch, uid, true)
+      return
+    }
+    const boundTask = currentTask
 
-    socketTask.onOpen(() => {
-      isConnected = true
+    boundTask.onOpen(() => {
+      if (epoch !== connectionEpoch || socketTask !== boundTask) return
+      hasOpenedInCurrentAttempt = true
+      awaitingPong = false
+      connectionState = 'OPEN'
+      reconnectAttempts = 0
       if (reconnectTimer) {
         clearTimeout(reconnectTimer)
         reconnectTimer = null
       }
+      startHeartbeat(epoch, boundTask, uid)
       console.log(`[Mobile WS] 学生长连接建立就绪 (student_${uid})`)
     })
 
-    socketTask.onMessage((res) => {
+    boundTask.onMessage((res) => {
+      if (epoch !== connectionEpoch || socketTask !== boundTask) return
+      const raw = typeof res.data === 'string' ? res.data.trim() : res.data
+      if (!raw) return
+      awaitingPong = false
+      if (raw === '连接成功' || raw === WS_HEARTBEAT_PONG) return
+
       console.log('[Mobile WS] 收到推送:', res.data)
-      if (!res.data || res.data === '连接成功') return
 
       try {
         const data = JSON.parse(res.data)
         handleNotification(data)
-      } catch (e) {
+      } catch {
         uni.showToast({
           title: String(res.data),
           icon: 'none',
@@ -101,22 +178,50 @@ export function initStudentWebSocket(studentId?: number | string | null) {
       }
     })
 
-    socketTask.onClose(() => {
-      isConnected = false
-      socketTask = null
-      console.log('[Mobile WS] 连接关闭')
-      scheduleReconnect(uid)
+    boundTask.onClose(() => {
+      if (epoch !== connectionEpoch || socketTask !== boundTask) return
+      handleConnectionDrop(epoch, uid, !hasOpenedInCurrentAttempt)
     })
 
-    socketTask.onError((err) => {
+    boundTask.onError((err) => {
+      if (epoch !== connectionEpoch || socketTask !== boundTask) return
       console.warn('[Mobile WS] 发生错误:', err)
-      isConnected = false
-      socketTask = null
+      handleConnectionDrop(epoch, uid, !hasOpenedInCurrentAttempt, true)
     })
   } catch (e) {
     console.warn('[Mobile WS] 异常:', e)
-    scheduleReconnect(uid)
+    handleConnectionDrop(epoch, uid, true)
   }
+}
+
+/**
+ * 统一幂等断连收口：同一代际内 onError / onClose / fail / 心跳假死只处理一次，避免重复调度或漏调度重连
+ */
+function handleConnectionDrop(
+  epoch: number,
+  studentId: number | string,
+  closedBeforeOpen: boolean,
+  closeOldTask = false
+) {
+  if (epoch !== connectionEpoch || connectionState === 'IDLE') return
+  connectionState = 'IDLE'
+  stopHeartbeat()
+  awaitingPong = false
+  const oldTask = socketTask
+  socketTask = null
+  if (closeOldTask && oldTask) {
+    try {
+      oldTask.close({})
+    } catch {
+      // ignore
+    }
+  }
+  if (isManualClose) {
+    console.log('[Mobile WS] 已手动关闭连接')
+    return
+  }
+  console.log('[Mobile WS] 连接断开')
+  scheduleReconnect(studentId, closedBeforeOpen, epoch)
 }
 
 /**
@@ -179,16 +284,55 @@ function handleNotification(data: any) {
 }
 
 /**
- * 断线自动重连
+ * 断线自动重连（上限 5 次；握手前异常关闭先通过 /student/info 探活拦截 401 无效重试）
  */
-function scheduleReconnect(studentId: number | string) {
+function scheduleReconnect(
+  studentId: number | string,
+  closedBeforeOpen: boolean,
+  epoch: number
+) {
+  if (epoch !== connectionEpoch || isManualClose) return
+  if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+    console.warn(`[Mobile WS] 已达到最大重连次数(${MAX_RECONNECT_ATTEMPTS})，停止自动重连`)
+    return
+  }
   if (reconnectTimer) return
-  reconnectTimer = setTimeout(() => {
+  reconnectAttempts++
+  reconnectTimer = setTimeout(async () => {
     reconnectTimer = null
+    if (epoch !== connectionEpoch || isManualClose) return
     const userStore = useUserStore()
-    if (userStore.isLoggedIn) {
-      initStudentWebSocket(studentId)
+    const token = uni.getStorageSync('student_token')
+    if (!userStore.isLoggedIn || !token) return
+
+    if (closedBeforeOpen) {
+      try {
+        // mobile-app request.ts 默认 showToast=false，非 401 网络/5xx 错误保持静默；
+        // 若返回 401，handleUnauthorized 会同步调用 userStore.logout() 清理凭证与 WS
+        await getStudentProfileApi()
+      } catch (err: unknown) {
+        if (epoch !== connectionEpoch || isManualClose) return
+        const apiErr = err as ApiError
+        const isAuthError = apiErr?.code === 401 || apiErr?.httpStatus === 401
+        if (isAuthError) {
+          console.warn('[Mobile WS] 鉴权已失效(401)，停止自动重连')
+          if (userStore.isLoggedIn || uni.getStorageSync('student_token')) {
+            userStore.logout()
+          } else {
+            closeStudentWebSocket()
+          }
+          return
+        }
+        if (!uni.getStorageSync('student_token') || !userStore.isLoggedIn) {
+          return
+        }
+      }
+      if (epoch !== connectionEpoch || !uni.getStorageSync('student_token') || !userStore.isLoggedIn || isManualClose) {
+        return
+      }
     }
+
+    initStudentWebSocket(studentId)
   }, 6000)
 }
 
@@ -196,15 +340,24 @@ function scheduleReconnect(studentId: number | string) {
  * 主动断开连接 (例如学生退出登录时)
  */
 export function closeStudentWebSocket() {
+  connectionEpoch++
+  isManualClose = true
+  connectionState = 'IDLE'
+  hasOpenedInCurrentAttempt = false
+  awaitingPong = false
+  reconnectAttempts = 0
+  stopHeartbeat()
   if (reconnectTimer) {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
   }
-  if (socketTask) {
+  const oldTask = socketTask
+  socketTask = null
+  if (oldTask) {
     try {
-      socketTask.close({})
-    } catch {}
-    socketTask = null
+      oldTask.close({})
+    } catch {
+      // ignore
+    }
   }
-  isConnected = false
 }
