@@ -48,6 +48,10 @@ export function loadAMapSDK(): Promise<any> {
     return Promise.reject(new Error('未配置高德地图 API Key (VITE_AMAP_KEY)'))
   }
 
+  if (!AMAP_CONFIG.securityJsCode && import.meta.env.DEV) {
+    console.warn('[AMap] 未配置 VITE_AMAP_SECURITY_JS_CODE，逆地理编码、定位检索等安全接口可能受限')
+  }
+
   amapLoadPromise = new Promise((resolve, reject) => {
     // 注入高德安全密钥（必须在引入 JS 之前注入）
     window._AMapSecurityConfig = {
