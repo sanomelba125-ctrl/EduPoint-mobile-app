@@ -74,13 +74,18 @@ export interface RequestOptions {
 
 export const request = <T = any>(options: RequestOptions): Promise<T> => {
   return new Promise((resolve, reject) => {
-    const token = uni.getStorageSync('student_token')
+    const requestToken = uni.getStorageSync('student_token')
     const header: any = {
       'Content-Type': 'application/json',
       ...options.header
     }
-    if (token) {
-      header['satoken'] = token
+    if (requestToken) {
+      header['satoken'] = requestToken
+    }
+
+    const isStaleSession401 = () => {
+      const currentToken = uni.getStorageSync('student_token')
+      return Boolean(requestToken && currentToken && currentToken !== requestToken)
     }
 
     uni.request({
@@ -101,12 +106,16 @@ export const request = <T = any>(options: RequestOptions): Promise<T> => {
           // 业务 code != 200，必须 reject，保留后端原始信息
           const errorMsg = body?.message || '请求失败'
           const errorCode = body?.code !== undefined ? body.code : -1
+          const apiError = new ApiErrorImpl(errorMsg, errorCode, 200)
 
           if (errorCode === 401) {
-            handleUnauthorized(errorMsg)
+            if (!isStaleSession401()) {
+              handleUnauthorized(errorMsg)
+            }
+            reject(apiError)
+            return
           }
 
-          const apiError = new ApiErrorImpl(errorMsg, errorCode, 200)
           if (options.showToast) {
             uni.showToast({ title: errorMsg, icon: 'none' })
           }
@@ -120,7 +129,11 @@ export const request = <T = any>(options: RequestOptions): Promise<T> => {
         const apiError = new ApiErrorImpl(errorMsg, errorCode, res.statusCode)
 
         if (res.statusCode === 401 || errorCode === 401) {
-          handleUnauthorized(errorMsg)
+          if (!isStaleSession401()) {
+            handleUnauthorized(errorMsg)
+          }
+          reject(apiError)
+          return
         }
 
         if (options.showToast) {
