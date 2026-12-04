@@ -27,6 +27,24 @@ export interface AiChatMessageItem {
   time?: string
 }
 
+export interface AiActionConfirmPayload {
+  actionToken: string
+  actionType: 'ACTIVITY_SIGNUP' | 'GIFT_EXCHANGE' | string
+  targetId: number
+  targetTitle: string
+  summary: string
+  expiresInSeconds?: number
+  details?: Record<string, any>
+}
+
+export interface AiActionConfirmResult {
+  status: 'EXECUTED' | 'CANCELLED' | string
+  actionType: string
+  title: string
+  message: string
+  resultData?: Record<string, any>
+}
+
 /**
  * 获取推荐常见问答列表 (GET /api/ai/faq/recommended)
  */
@@ -63,5 +81,19 @@ export function clearChatHistoryApi(params?: {
     url: '/ai/chat/history',
     method: 'DELETE',
     data: params
+  })
+}
+
+/**
+ * HITL 确认或取消 AI 待执行写操作 (POST /api/ai/action/confirm)
+ */
+export function confirmAiActionApi(data: {
+  actionToken: string
+  cancel?: boolean
+}): Promise<AiActionConfirmResult> {
+  return request<AiActionConfirmResult>({
+    url: '/ai/action/confirm',
+    method: 'POST',
+    data
   })
 }

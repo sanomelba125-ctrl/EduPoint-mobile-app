@@ -1,9 +1,22 @@
 <script setup lang="ts">
 import { ref, reactive, nextTick, onMounted, onUnmounted } from 'vue'
-import { getRecommendedFaqsApi, getChatHistoryApi, clearChatHistoryApi, type AiFaqItem } from '@/api/ai'
+import {
+  getRecommendedFaqsApi,
+  getChatHistoryApi,
+  clearChatHistoryApi,
+  confirmAiActionApi,
+  type AiFaqItem,
+  type AiActionConfirmPayload
+} from '@/api/ai'
 import { useUserStore } from '@/stores'
 import { parseMarkdownLines, type MdLine, type MdSeg } from '@/utils/markdown'
 import { resolveImageUrl } from '@/utils/image'
+
+interface ActionConfirmState extends AiActionConfirmPayload {
+  status: 'PENDING' | 'SUBMITTING' | 'EXECUTED' | 'CANCELLED' | 'ERROR'
+  resultMessage?: string
+  pickupCode?: string
+}
 
 interface ChatMessage {
   id: string
@@ -19,6 +32,7 @@ interface ChatMessage {
     resultFactJson?: string
     executionTimeMs?: number
   }
+  actionConfirm?: ActionConfirmState
   time: string
 }
 
@@ -27,7 +41,11 @@ const toolNameMap: Record<string, string> = {
   query_my_orders: '查询礼品兑换订单与提货码',
   query_my_activities: '查询校园活动报名与候补',
   query_my_certificates: '查询荣誉结项证书与验真码',
-  search_platform_knowledge: '检索官方知识库规则'
+  search_platform_knowledge: '检索官方知识库规则',
+  search_open_activities: '检索可报名校园活动',
+  search_mall_gifts: '检索积分商城在架礼品',
+  prepare_activity_signup: '生成活动报名确认卡片',
+  prepare_gift_exchange: '生成礼品兑换确认卡片'
 }
 
 const formatToolName = (name?: string) => {
@@ -292,7 +310,7 @@ const sendMessage = async (questionText?: string) => {
           if (data.content) {
             assistantMsg.content += data.content
           }
-          if (data.source) {
+          if (data.source && data.source !== 'ACTION_CONFIRM') {
             assistantMsg.source = data.source
           }
           if (data.toolCall) {
@@ -303,6 +321,12 @@ const sendMessage = async (questionText?: string) => {
               arguments: data.toolCall.argumentsJson || data.toolCall.arguments,
               resultFactJson: data.toolCall.resultFactJson,
               executionTimeMs: data.toolCall.executionTimeMs
+            }
+          }
+          if (data.actionConfirm && data.actionConfirm.actionToken) {
+            assistantMsg.actionConfirm = {
+              ...data.actionConfirm,
+              status: 'PENDING'
             }
           }
           if (data.finish) {
@@ -478,6 +502,36 @@ const handleQuickAsk = (cmd: string) => {
   sendMessage(cmd)
 }
 
+const handleConfirmAction = async (msg: ChatMessage, cancel: boolean) => {
+  const card = msg.actionConfirm
+  if (!card || card.status === 'SUBMITTING' || card.status === 'EXECUTED' || card.status === 'CANCELLED') {
+    return
+  }
+  card.status = 'SUBMITTING'
+  try {
+    const res = await confirmAiActionApi({
+      actionToken: card.actionToken,
+      cancel
+    })
+    if (res.status === 'CANCELLED') {
+      card.status = 'CANCELLED'
+      card.resultMessage = res.message || '已取消该操作'
+      uni.showToast({ title: '已取消操作', icon: 'none' })
+      return
+    }
+    card.status = 'EXECUTED'
+    card.resultMessage = res.message || '操作已确认执行成功'
+    if (res.resultData && res.resultData.pickupCode) {
+      card.pickupCode = String(res.resultData.pickupCode)
+    }
+    uni.showToast({ title: '操作执行成功', icon: 'success' })
+  } catch (err: any) {
+    card.status = 'ERROR'
+    card.resultMessage = err?.message || '操作确认失败或令牌已过期，请重新发起'
+    uni.showToast({ title: card.resultMessage, icon: 'none' })
+  }
+}
+
 const goToLogin = () => {
   uni.navigateTo({ url: '/pages/login/index' })
 }
@@ -599,6 +653,7 @@ onUnmounted(() => {
             <!-- 来源标签 (知识库/大模型/工具调度) -->
             <view class="msg-source-tag" v-if="msg.role === 'assistant' && msg.source">
               <text v-if="msg.source === 'KNOWLEDGE_BASE'" class="source-pill kb">官方权威解答</text>
+              <text v-else-if="msg.source === 'SECURITY_GUARD'" class="source-pill guard">安全护栏拦截</text>
               <text v-else-if="msg.source === 'TOOL_AGENT'" class="source-pill tool">Function Calling 智能调度</text>
               <text v-else-if="msg.source === 'LOCAL_AGENT'" class="source-pill synth">本地智能工具引擎</text>
               <text v-else-if="msg.source === 'SENSENOVA'" class="source-pill ai">商汤 SenseNova 6.8</text>
@@ -652,6 +707,48 @@ onUnmounted(() => {
               <text v-else class="bubble-text" :selectable="true">{{ msg.content }}</text>
 
               <text class="typing-cursor" v-if="msg.isStreaming"></text>
+            </view>
+
+            <!-- HITL 写操作二次确认卡片 -->
+            <view class="hitl-action-card" v-if="msg.role === 'assistant' && msg.actionConfirm">
+              <view class="hitl-header">
+                <text class="hitl-badge">
+                  {{ msg.actionConfirm.actionType === 'ACTIVITY_SIGNUP' ? '活动报名确认' : '礼品兑换确认' }}
+                </text>
+                <text class="hitl-ttl" v-if="msg.actionConfirm.status === 'PENDING' && msg.actionConfirm.expiresInSeconds">
+                  有效 {{ Math.round(msg.actionConfirm.expiresInSeconds) }}s
+                </text>
+              </view>
+              <text class="hitl-title">{{ msg.actionConfirm.targetTitle }}</text>
+              <text class="hitl-summary">{{ msg.actionConfirm.summary }}</text>
+
+              <view class="hitl-actions" v-if="msg.actionConfirm.status === 'PENDING' || msg.actionConfirm.status === 'SUBMITTING'">
+                <button
+                  class="hitl-btn cancel"
+                  :disabled="msg.actionConfirm.status === 'SUBMITTING'"
+                  @click="handleConfirmAction(msg, true)"
+                >
+                  取消
+                </button>
+                <button
+                  class="hitl-btn confirm"
+                  :disabled="msg.actionConfirm.status === 'SUBMITTING'"
+                  @click="handleConfirmAction(msg, false)"
+                >
+                  {{ msg.actionConfirm.status === 'SUBMITTING' ? '提交中...' : '确认执行' }}
+                </button>
+              </view>
+
+              <view
+                v-else
+                class="hitl-result"
+                :class="msg.actionConfirm.status.toLowerCase()"
+              >
+                <text class="hitl-result-text">{{ msg.actionConfirm.resultMessage }}</text>
+                <text v-if="msg.actionConfirm.pickupCode" class="hitl-pickup-code">
+                  提货码：{{ msg.actionConfirm.pickupCode }}
+                </text>
+              </view>
             </view>
 
             <text class="msg-time">{{ msg.time }}</text>
@@ -1422,6 +1519,112 @@ onUnmounted(() => {
 .send-btn.active {
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   box-shadow: 0 4rpx 14rpx rgba(37, 99, 235, 0.35);
+}
+
+.source-pill.guard {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.hitl-action-card {
+  margin-top: 12rpx;
+  padding: 20rpx 22rpx;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.hitl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hitl-badge {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.hitl-ttl {
+  font-size: 20rpx;
+  color: #64748b;
+}
+
+.hitl-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.hitl-summary {
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.hitl-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.hitl-btn {
+  flex: 1;
+  height: 68rpx;
+  line-height: 68rpx;
+  font-size: 26rpx;
+  border-radius: 12rpx;
+  border: none;
+  margin: 0;
+}
+
+.hitl-btn.cancel {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.hitl-btn.confirm {
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hitl-result {
+  margin-top: 6rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 10rpx;
+  font-size: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.hitl-result.executed {
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.hitl-result.cancelled {
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
+.hitl-result.error {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.hitl-pickup-code {
+  font-weight: 700;
+  font-size: 26rpx;
 }
 
 </style>
