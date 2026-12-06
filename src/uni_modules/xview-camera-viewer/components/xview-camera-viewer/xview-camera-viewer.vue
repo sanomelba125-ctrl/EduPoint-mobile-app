@@ -667,7 +667,7 @@ defineExpose({
   border-radius: 20rpx;
   background-color: #020617;
   overflow: hidden;
-  box-shadow: 0 0 60rpx rgba(64, 158, 255, 0.25);
+  box-shadow: 0 0 60rpx rgba(14, 106, 78, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -697,7 +697,7 @@ defineExpose({
 .xview-overlay {
   position: absolute;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.96);
+  background-color: rgba(14, 20, 17, 0.96);
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -711,8 +711,8 @@ defineExpose({
 .xview-spinner {
   width: 50rpx;
   height: 50rpx;
-  border: 4rpx solid rgba(56, 189, 248, 0.2);
-  border-top-color: #38bdf8;
+  border: 4rpx solid rgba(127, 191, 163, 0.22);
+  border-top-color: #7FBFA3;
   border-radius: 50%;
   animation: xview-spin 0.8s linear infinite;
 }
@@ -724,13 +724,13 @@ defineExpose({
 .xview-icon-off {
   width: 64rpx;
   height: 64rpx;
-  fill: #64748b;
+  fill: #8A9099;
   opacity: 0.6;
 }
 
 .xview-tip-text {
   font-size: 22rpx;
-  color: #94a3b8;
+  color: rgba(246, 243, 236, 0.5);
   line-height: 1.4;
 }
 
@@ -742,7 +742,7 @@ defineExpose({
   margin-top: 10rpx;
   padding: 10rpx 28rpx;
   font-size: 22rpx;
-  background: #0284c7;
+  background: #0E6A4E;
   color: #ffffff;
   border-radius: 8rpx;
   border: none;
@@ -760,7 +760,7 @@ defineExpose({
   position: absolute;
   width: 40rpx;
   height: 40rpx;
-  border-color: #2563eb;
+  border-color: #7FBFA3;
   border-style: solid;
 }
 
@@ -797,8 +797,8 @@ defineExpose({
   left: 20rpx;
   right: 20rpx;
   height: 4rpx;
-  background: linear-gradient(90deg, rgba(64, 158, 255, 0) 0%, #38bdf8 50%, rgba(64, 158, 255, 0) 100%);
-  box-shadow: 0 0 16rpx #38bdf8;
+  background: linear-gradient(90deg, rgba(127, 191, 163, 0) 0%, #7FBFA3 50%, rgba(127, 191, 163, 0) 100%);
+  box-shadow: 0 0 16rpx #7FBFA3;
   animation: xview-scan 2.2s ease-in-out infinite;
 }
 
@@ -811,17 +811,17 @@ defineExpose({
 .xview-scanned-badge {
   position: absolute;
   inset: 0;
-  background: rgba(34, 197, 94, 0.25);
+  background: rgba(52, 211, 153, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #22c55e;
+  border: 2px solid #34D399;
   border-radius: 20rpx;
   backdrop-filter: blur(2px);
 }
 
 .xview-badge-txt {
-  background: #16a34a;
+  background: #0E6A4E;
   color: #ffffff;
   font-size: 28rpx;
   font-weight: 700;
@@ -837,7 +837,7 @@ defineExpose({
   justify-content: space-between;
   margin-top: 20rpx;
   padding: 12rpx 16rpx;
-  background: rgba(30, 41, 59, 0.7);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 12rpx;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-sizing: border-box;
@@ -848,7 +848,7 @@ defineExpose({
   align-items: center;
   gap: 10rpx;
   font-size: 22rpx;
-  color: #94a3b8;
+  color: rgba(246, 243, 236, 0.5);
   max-width: 260rpx;
 }
 
@@ -856,17 +856,17 @@ defineExpose({
   width: 14rpx;
   height: 14rpx;
   border-radius: 50%;
-  background: #64748b;
+  background: rgba(246, 243, 236, 0.3);
   flex-shrink: 0;
 }
 
 .xview-status-pill.online .xview-dot {
-  background: #22c55e;
-  box-shadow: 0 0 10rpx #22c55e;
+  background: #4ADE9B;
+  box-shadow: 0 0 10rpx #4ADE9B;
 }
 
 .xview-status-pill.online {
-  color: #86efac;
+  color: #8FD4B8;
 }
 
 .xview-status-label {
@@ -886,7 +886,7 @@ defineExpose({
   padding: 8rpx 14rpx;
   border-radius: 6rpx;
   background: rgba(255, 255, 255, 0.1);
-  color: #e2e8f0;
+  color: rgba(246, 243, 236, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
@@ -896,8 +896,8 @@ defineExpose({
 }
 
 .xview-action-btn.primary {
-  background: #0284c7;
-  border-color: #38bdf8;
+  background: #0E6A4E;
+  border-color: #7FBFA3;
   color: #ffffff;
 }
 

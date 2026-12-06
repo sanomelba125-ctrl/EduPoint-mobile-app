@@ -261,7 +261,7 @@ export function getActivityStatusInfo(act?: ActivityItem | null): ActivityStatus
   }
 
   // Case F: 学生尚未报名 (myStatus === 'NONE')
-  const ptsSuffix = act.points ? ` (+${act.points} pts)` : ''
+  const ptsSuffix = act.points ? `（+${act.points} 积分）` : ''
 
   if (!isFull) {
     const actionTitle = isNotStarted ? '提前报名' : '立即报名'

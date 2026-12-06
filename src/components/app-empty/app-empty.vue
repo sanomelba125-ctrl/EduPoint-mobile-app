@@ -1,7 +1,7 @@
 <template>
   <view class="app-empty">
     <view class="app-empty__icon">
-      <app-icon :name="icon" :size="iconSize" color="#cbd5e1" :stroke-width="1.5" />
+      <app-icon :name="icon" :size="iconSize" color="#B4B9C0" :stroke-width="1.4" />
     </view>
     <text class="app-empty__title">{{ title }}</text>
     <text v-if="desc" class="app-empty__desc">{{ desc }}</text>
@@ -20,7 +20,7 @@
  * 通知页又是另一套（带标题+描述两级）。用户看到的是"每页风格都不同"。
  *
  * 本组件统一为「线性图标 + 主标题 +（可选）说明 +（可选）操作插槽」，
- * 图标复用 app-icon，颜色统一用 slate-300，与页面其它线性图标同一套语言。
+ * 图标复用 app-icon，与页面其它线性图标同一套语言。
  *
  * 用法：
  *   <app-empty icon="inbox" title="暂无符合条件的校园活动" desc="换个筛选条件试试" />
@@ -40,7 +40,7 @@ withDefaults(
     icon: 'inbox',
     title: '暂无数据',
     desc: '',
-    iconSize: 112
+    iconSize: 96
   }
 )
 </script>
@@ -51,7 +51,7 @@ withDefaults(
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 96rpx 48rpx;
+  padding: 112rpx 48rpx 96rpx;
   gap: 0;
 }
 
@@ -59,31 +59,31 @@ withDefaults(
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 176rpx;
-  height: 176rpx;
+  width: 152rpx;
+  height: 152rpx;
   border-radius: 50%;
-  background-color: #f8fafc;
-  margin-bottom: 28rpx;
+  background-color: #F1EFE9;
+  margin-bottom: 32rpx;
 }
 
 .app-empty__title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #64748b;
+  color: #6B7280;
   text-align: center;
   line-height: 1.5;
 }
 
 .app-empty__desc {
   margin-top: 12rpx;
-  font-size: 24rpx;
-  color: #94a3b8;
+  font-size: 23rpx;
+  color: #A2A8B0;
   text-align: center;
-  line-height: 1.6;
+  line-height: 1.65;
   max-width: 520rpx;
 }
 
 .app-empty__action {
-  margin-top: 32rpx;
+  margin-top: 36rpx;
 }
 </style>

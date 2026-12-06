@@ -25,14 +25,23 @@ onHide(() => {
 </script>
 
 <style>
-/* 全局公共样式与移动端盒子模型 */
+/* 全局设计基准：暖纸底 + 墨色文字 + 松绿品牌色（2026-12 移动端视觉改版） */
 page {
-  background-color: #f5f6f8;
-  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Segoe UI, Arial, Roboto, 'PingFang SC', sans-serif;
+  background-color: #F5F3EE;
+  color: #1D2129;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, 'PingFang SC', 'Segoe UI', Arial, Roboto, sans-serif;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+view, text, image, input, button, textarea, scroll-view {
   box-sizing: border-box;
 }
 
-view, text, image {
-  box-sizing: border-box;
+/* 数字统一使用等宽数位，保证余额、积分、排名纵向对齐 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
 }
 </style>

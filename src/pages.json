@@ -9,14 +9,14 @@
     {
       "path": "pages/activity/index",
       "style": {
-        "navigationBarTitleText": "活动打卡大厅",
+        "navigationBarTitleText": "活动广场",
         "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/gift/index",
       "style": {
-        "navigationBarTitleText": "积分兑换商城",
+        "navigationBarTitleText": "积分商城",
         "enablePullDownRefresh": true
       }
     },
@@ -30,32 +30,32 @@
     {
       "path": "pages/my/index",
       "style": {
-        "navigationBarTitleText": "个人中心"
+        "navigationBarTitleText": "我的"
       }
     },
     {
       "path": "pages/login/index",
       "style": {
-        "navigationBarTitleText": "学生身份认证"
+        "navigationBarTitleText": "学号登录"
       }
     },
     {
       "path": "pages/gift/detail",
       "style": {
-        "navigationBarTitleText": "礼品兑换详情"
+        "navigationBarTitleText": "礼品详情"
       }
     },
     {
       "path": "pages/my/orders",
       "style": {
-        "navigationBarTitleText": "我的兑换订单",
+        "navigationBarTitleText": "兑换订单",
         "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/my/points",
       "style": {
-        "navigationBarTitleText": "积分收支明细",
+        "navigationBarTitleText": "积分明细",
         "enablePullDownRefresh": true
       }
     },
@@ -70,22 +70,22 @@
       "path": "pages/activity/checkin",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "现场扫码考勤打卡",
-        "navigationBarBackgroundColor": "#0f172a",
+        "navigationBarTitleText": "扫码打卡",
+        "navigationBarBackgroundColor": "#0D1310",
         "navigationBarTextStyle": "white"
       }
     },
     {
       "path": "pages/activity/records",
       "style": {
-        "navigationBarTitleText": "我的活动记录",
+        "navigationBarTitleText": "活动记录",
         "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/notice/index",
       "style": {
-        "navigationBarTitleText": "消息通知中心",
+        "navigationBarTitleText": "通知中心",
         "enablePullDownRefresh": true
       }
     },
@@ -93,8 +93,8 @@
       "path": "pages/certificate/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "权威电子结项证书",
-        "navigationBarBackgroundColor": "#0f172a",
+        "navigationBarTitleText": "电子证书",
+        "navigationBarBackgroundColor": "#0F1411",
         "navigationBarTextStyle": "white"
       }
     },
@@ -102,7 +102,7 @@
       "path": "pages/certificate/verify",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "电子荣誉证书真伪核验",
+        "navigationBarTitleText": "证书核验",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black"
       }
@@ -110,9 +110,9 @@
     {
       "path": "pages/ai-chat/index",
       "style": {
-        "navigationBarTitleText": "AI 智能客服",
-        "navigationBarBackgroundColor": "#0f172a",
-        "navigationBarTextStyle": "white",
+        "navigationBarTitleText": "AI 助手",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black",
         "app-plus": {
           "softinputMode": "adjustResize"
         }
@@ -121,14 +121,14 @@
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "学生活动打卡",
     "navigationBarBackgroundColor": "#ffffff",
-    "backgroundColor": "#f5f6f8"
+    "navigationBarTitleText": "EduPoint 学生端",
+    "backgroundColor": "#F5F3EE"
   },
   "tabBar": {
-    "color": "#64748b",
-    "selectedColor": "#2563eb",
-    "borderStyle": "black",
+    "color": "#8A9099",
+    "selectedColor": "#0E6A4E",
+    "borderStyle": "white",
     "backgroundColor": "#ffffff",
     "list": [
       {
