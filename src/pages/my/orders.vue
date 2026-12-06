@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/stores'
 import {
@@ -87,7 +87,7 @@ onShow(() => {
 
 <template>
   <view class="my-orders-page">
-    <!-- 状态切换 Tab 横条 -->
+    <!-- 状态切换 -->
     <view class="tab-strip">
       <view
         :class="['tab-btn', currentTab === undefined ? 'active' : '']"
@@ -123,7 +123,7 @@ onShow(() => {
         class="order-card"
       >
         <view class="order-card-top">
-          <text class="order-no">订单号：{{ order.orderNo }}</text>
+          <text class="order-no">{{ order.orderNo }}</text>
           <view
             :class="[
               'status-tag',
@@ -134,12 +134,13 @@ onShow(() => {
                 : 'info'
             ]"
           >
+            <view class="status-dot" />
             {{
               order.status === 1
-                ? '待现场提货'
+                ? '待提货'
                 : order.status === 2
-                ? '已核销提货'
-                : '已取消 / 积分已返还'
+                ? '已核销'
+                : '已取消'
             }}
           </view>
         </view>
@@ -152,43 +153,41 @@ onShow(() => {
               mode="aspectFill"
               class="thumb-img"
             />
-            <app-icon v-else name="gift" :size="48" color="#cbd5e1" stroke-width="1.6" />
+            <app-icon v-else name="gift" :size="44" color="#B4B9C0" stroke-width="1.4" />
           </view>
           <view class="order-meta">
             <view class="gift-title">{{ order.giftName || '校园礼品' }}</view>
             <view class="order-sub">
-              数量：{{ order.quantity }} 件 · 下单时间：{{ order.createTime }}
+              {{ order.quantity }} 件 · {{ order.createTime }}
             </view>
             <view class="points-cost-txt" :class="{ refunded: order.status === 3 }">
-              {{ order.status === 3 ? `已退回 +${order.pointsCost}` : `-${order.pointsCost}` }}
+              {{ order.status === 3 ? `+${order.pointsCost}` : `-${order.pointsCost}` }}
               <text class="pts-unit">积分</text>
             </view>
           </view>
         </view>
 
-        <!-- 履约核销备注或退单原因说明 -->
+        <!-- 备注 / 退单原因 -->
         <view v-if="order.status === 2 && order.remark" class="fulfillment-info-box">
-          <app-icon name="file-text" :size="24" color="#10b981" />
-          <text class="info-label">签收备注：</text>
+          <app-icon name="check-circle" :size="22" color="#0E6A4E" />
           <text class="info-content">{{ order.remark }}</text>
         </view>
         <view v-else-if="order.status === 3 && order.cancelReason" class="fulfillment-info-box cancel">
-          <app-icon name="alert-circle" :size="24" color="#ef4444" />
-          <text class="info-label">退单原因：</text>
+          <app-icon name="alert-circle" :size="22" color="#B23B33" />
           <text class="info-content">{{ order.cancelReason }}</text>
         </view>
 
         <view class="order-card-bottom">
-          <!-- 非待提货状态的提货码已失效，置灰避免被拿去现场出示 -->
+          <!-- 提货码 -->
           <view class="code-area" :class="{ invalid: order.status !== 1 }">
-            <text class="code-label">{{ order.status === 1 ? '提货码：' : '提货码（已失效）：' }}</text>
+            <text class="code-label">{{ order.status === 1 ? '提货码' : '已失效' }}</text>
             <text class="code-badge">{{ order.pickupCode }}</text>
           </view>
 
           <view class="action-buttons">
             <template v-if="order.status === 1">
-              <button class="card-btn outline text-danger" @click="handleCancelOrder(order)">
-                取消订单
+              <button class="card-btn outline" @click="handleCancelOrder(order)">
+                取消
               </button>
               <button class="card-btn primary" @click="openCodeModal(order.pickupCode)">
                 出示提货码
@@ -196,11 +195,11 @@ onShow(() => {
             </template>
             <template v-else-if="order.status === 2">
               <text class="archived-txt success">
-                已核销提货 {{ order.deliveryTime ? '· ' + order.deliveryTime : '' }}
+                已核销{{ order.deliveryTime ? ' · ' + order.deliveryTime : '' }}
               </text>
             </template>
             <template v-else>
-              <text class="archived-txt">订单已关闭</text>
+              <text class="archived-txt">{{ order.refundPointsStatus === 0 ? '订单已关闭' : '积分已退回' }}</text>
             </template>
           </view>
         </view>
@@ -215,25 +214,25 @@ onShow(() => {
       />
     </view>
 
-    <!-- 提货凭证模态框 (出示给管理员核销) -->
+    <!-- 提货码弹窗 -->
     <view v-if="showCodeModal" class="modal-mask" @click="closeCodeModal">
       <view class="modal-content" @click.stop>
         <view class="modal-icon-box">
-          <app-icon name="ticket" :size="72" color="#2563eb" stroke-width="1.6" />
+          <app-icon name="ticket" :size="48" color="#0E6A4E" stroke-width="1.5" />
         </view>
-        <view class="modal-title">现场提货核销凭证</view>
-        <view class="modal-sub">请将下方提货码出示给现场管理员核验核销</view>
+        <view class="modal-title">提货核销凭证</view>
+        <view class="modal-sub">请向现场管理员出示下方提货码</view>
 
         <view class="big-pickup-code">{{ activePickupCode }}</view>
 
         <view class="modal-loc-info">
-          <view>• <text class="font-bold">提货地点：</text>大学生活动中心 102 创客中心</view>
-          <view>• <text class="font-bold">开放时间：</text>周一至周五 09:00 - 17:30</view>
-          <view>• <text class="font-bold">提货时效：</text>自提保留 24 小时（1天），逾期系统自动关单退分</view>
+          <view class="loc-row"><text class="loc-k">提货地点</text><text class="loc-v">大学生活动中心 102 创客中心</text></view>
+          <view class="loc-row"><text class="loc-k">开放时间</text><text class="loc-v">周一至周五 09:00 – 17:30</text></view>
+          <view class="loc-row"><text class="loc-k">提货时效</text><text class="loc-v">保留 24 小时，逾期自动关单退分</text></view>
         </view>
 
         <button class="modal-close-btn" @click="closeCodeModal">
-          完成出示
+          完成
         </button>
       </view>
     </view>
@@ -243,113 +242,122 @@ onShow(() => {
 <style scoped>
 .my-orders-page {
   min-height: 100vh;
-  background-color: #f5f6f8;
+  background-color: #F5F3EE;
   padding-bottom: 40rpx;
 }
 
+/* ============ 状态切换 ============ */
 .tab-strip {
   display: flex;
-  background: #ffffff;
-  padding: 16rpx 32rpx;
-  border-bottom: 1rpx solid #e2e8f0;
-  gap: 16rpx;
+  padding: 0 16rpx;
+  position: sticky;
+  top: var(--window-top, 0);
+  z-index: 20;
+  background-color: #F5F3EE;
 }
 
 .tab-btn {
-  font-size: 24rpx;
-  font-weight: 500;
-  color: #475569;
-  padding: 8rpx 24rpx;
-  border-radius: 28rpx;
-  border: 1rpx solid #e2e8f0;
-  background: #f8fafc;
+  flex: 1;
+  text-align: center;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 26rpx;
+  color: #7A818B;
+  position: relative;
 }
 
 .tab-btn.active {
-  background: #2563eb;
-  color: #ffffff;
-  border-color: #2563eb;
+  color: #1D2129;
+  font-weight: 700;
 }
 
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background-color: #0E6A4E;
+}
+
+/* ============ 订单卡片 ============ */
 .orders-wrap {
-  padding: 24rpx 32rpx;
+  padding: 12rpx 32rpx;
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
+  gap: 20rpx;
 }
 
 .order-card {
-  background: #ffffff;
-  border-radius: 12rpx;
-  padding: 28rpx;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.02);
-  border: 1rpx solid #e2e8f0;
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
+  padding: 24rpx 28rpx;
 }
 
 .order-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 22rpx;
-  color: #64748b;
-  padding-bottom: 16rpx;
-  border-bottom: 1rpx solid #f2f6fc;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid #F5F2EB;
 }
 
 .order-no {
-  font-family: monospace;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 20rpx;
+  color: #A2A8B0;
+  letter-spacing: 0.5rpx;
 }
 
 .status-tag {
-  font-size: 20rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 21rpx;
+  color: #7A818B;
 }
 
-.status-tag.warning {
-  background: #fffbeb;
-  color: #f59e0b;
-  border: 1rpx solid #f5dab1;
+.status-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: #B4B9C0;
 }
 
-.status-tag.success {
-  background: #ecfdf5;
-  color: #10b981;
-  border: 1rpx solid #e1f3d8;
-}
+.status-tag.warning { color: #A06A17; }
+.status-tag.warning .status-dot { background-color: #A06A17; }
 
-.status-tag.info {
-  background: #f4f4f5;
-  color: #64748b;
-  border: 1rpx solid #e9e9eb;
-}
+.status-tag.success { color: #0E6A4E; }
+.status-tag.success .status-dot { background-color: #0E6A4E; }
+
+.status-tag.info { color: #9AA1AB; }
+.status-tag.info .status-dot { background-color: #C3C8CF; }
 
 .order-card-middle {
   display: flex;
   gap: 20rpx;
-  margin: 20rpx 0;
+  margin: 22rpx 0;
 }
 
 .thumb-box {
-  width: 108rpx;
-  height: 108rpx;
-  background: #f8fafc;
-  border-radius: 8rpx;
+  width: 112rpx;
+  height: 112rpx;
+  background-color: #F7F5F0;
+  border-radius: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1rpx solid #e2e8f0;
+  overflow: hidden;
 }
 
 .thumb-img {
   width: 100%;
   height: 100%;
-  border-radius: 8rpx;
-}
-
-.thumb-icon {
-  font-size: 52rpx;
 }
 
 .order-meta {
@@ -357,44 +365,67 @@ onShow(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
 }
 
 .gift-title {
   font-weight: 600;
-  color: #1e293b;
-  font-size: 26rpx;
-  line-height: 1.4;
+  color: #1D2129;
+  font-size: 27rpx;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .order-sub {
-  font-size: 22rpx;
-  color: #64748b;
+  font-size: 21rpx;
+  color: #A2A8B0;
   margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.code-area.invalid .code-badge {
-  color: #94a3b8;
-  background: #f1f5f9;
-  border-color: #e2e8f0;
-  text-decoration: line-through;
-}
-.code-area.invalid .code-label {
-  color: #94a3b8;
-}
 .points-cost-txt {
   font-size: 28rpx;
   font-weight: 700;
-  color: #f59e0b;
+  color: #A06A17;
   margin-top: 8rpx;
+  font-variant-numeric: tabular-nums;
 }
+
 .points-cost-txt.refunded {
-  color: #10b981;
+  color: #0E6A4E;
 }
 
 .pts-unit {
-  font-size: 22rpx;
-  color: #64748b;
-  font-weight: normal;
+  font-size: 20rpx;
+  color: #9AA1AB;
+  font-weight: 400;
+  margin-left: 4rpx;
+}
+
+.fulfillment-info-box {
+  background-color: #F3F8F5;
+  border-radius: 12rpx;
+  padding: 14rpx 18rpx;
+  margin-bottom: 16rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  font-size: 21rpx;
+}
+
+.fulfillment-info-box.cancel {
+  background-color: #FAF6F5;
+}
+
+.info-content {
+  color: #6B7280;
+  flex: 1;
+  word-break: break-all;
+  line-height: 1.5;
 }
 
 .order-card-bottom {
@@ -402,121 +433,94 @@ onShow(() => {
   justify-content: space-between;
   align-items: center;
   padding-top: 20rpx;
-  border-top: 1rpx solid #f2f6fc;
+  border-top: 1rpx solid #F5F2EB;
 }
 
 .code-area {
   display: flex;
   align-items: center;
-  gap: 6rpx;
+  gap: 10rpx;
+  min-width: 0;
 }
 
 .code-label {
-  font-size: 22rpx;
-  color: #64748b;
+  font-size: 21rpx;
+  color: #9AA1AB;
+  flex-shrink: 0;
 }
 
 .code-badge {
-  font-family: monospace;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
   font-weight: 700;
-  color: #2563eb;
-  background: #eff6ff;
-  border: 1rpx dashed #b3d8ff;
+  color: #0E6A4E;
+  background-color: #F3F8F5;
+  border: 1rpx dashed #A9C8BC;
   padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-size: 24rpx;
+  border-radius: 8rpx;
+  font-size: 23rpx;
   letter-spacing: 1rpx;
+  white-space: nowrap;
+}
+
+.code-area.invalid .code-badge {
+  color: #B4B9C0;
+  background-color: #F5F3EE;
+  border-color: #E6E2DA;
+  text-decoration: line-through;
 }
 
 .action-buttons {
   display: flex;
   gap: 12rpx;
   align-items: center;
+  flex-shrink: 0;
+  margin-left: 12rpx;
 }
 
 .card-btn {
-  height: 56rpx;
-  line-height: 54rpx;
-  padding: 0 20rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 58rpx;
+  line-height: 1;
+  padding: 0 24rpx;
   font-size: 22rpx;
-  border-radius: 28rpx;
+  border-radius: 999rpx;
   margin: 0;
+  border: none;
+  white-space: nowrap;
 }
 
-.card-btn.outline {
-  background: #ffffff;
-  border: 1rpx solid #e2e8f0;
-  color: #475569;
-}
-
-.card-btn.outline.text-danger {
-  color: #ef4444;
-  border-color: #fde2e2;
-}
-
-.card-btn.primary {
-  background: #2563eb;
-  color: #ffffff;
+.card-btn::after {
   border: none;
 }
 
-.archived-txt {
-  font-size: 22rpx;
-  color: #cbd5e1;
+.card-btn.outline {
+  background-color: #FFFFFF;
+  border: 1rpx solid #E6E2DA;
+  color: #6B7280;
 }
 
-.archived-txt.success {
-  color: #10b981;
+.card-btn.primary {
+  background-color: #0E6A4E;
+  color: #FFFFFF;
   font-weight: 500;
 }
 
-.fulfillment-info-box {
-  background: #ecfdf5;
-  border: 1rpx solid #e1f3d8;
-  border-radius: 8rpx;
-  padding: 12rpx 16rpx;
-  margin-bottom: 16rpx;
-  display: flex;
-  align-items: flex-start;
-  gap: 8rpx;
-  font-size: 22rpx;
+.archived-txt {
+  font-size: 21rpx;
+  color: #A2A8B0;
 }
 
-.fulfillment-info-box.cancel {
-  background: #fef2f2;
-  border-color: #fde2e2;
+.archived-txt.success {
+  color: #0E6A4E;
 }
 
-.fulfillment-info-box .info-tag-icon {
-  font-size: 24rpx;
-  line-height: 1.3;
-}
-
-.fulfillment-info-box .info-label {
-  font-weight: 600;
-  color: #10b981;
-  flex-shrink: 0;
-  line-height: 1.4;
-}
-
-.fulfillment-info-box.cancel .info-label {
-  color: #ef4444;
-}
-
-.fulfillment-info-box .info-content {
-  color: #475569;
-  flex: 1;
-  word-break: break-all;
-  line-height: 1.4;
-}
-
-
-
-
+/* ============ 提货码弹窗 ============ */
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(17, 20, 24, 0.55);
   z-index: 500;
   display: flex;
   align-items: center;
@@ -525,79 +529,93 @@ onShow(() => {
 }
 
 .modal-content {
-  background: #ffffff;
-  border-radius: 16rpx;
-  padding: 48rpx 40rpx 36rpx;
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  padding: 44rpx 40rpx 36rpx;
   width: 100%;
   max-width: 580rpx;
   text-align: center;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.2);
 }
 
 .modal-icon-box {
-  width: 80rpx;
-  height: 80rpx;
+  width: 96rpx;
+  height: 96rpx;
   border-radius: 50%;
-  background: #eff6ff;
+  background-color: #E4F0EB;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12rpx;
-}
-
-.modal-icon {
-  font-size: 40rpx;
+  margin-bottom: 18rpx;
 }
 
 .modal-title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 700;
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .modal-sub {
   font-size: 22rpx;
-  color: #64748b;
-  margin-top: 6rpx;
+  color: #8A9099;
+  margin-top: 8rpx;
 }
 
 .big-pickup-code {
-  font-family: monospace;
-  font-size: 44rpx;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 52rpx;
   font-weight: 700;
-  letter-spacing: 6rpx;
-  color: #2563eb;
-  margin: 24rpx 0 28rpx;
-  padding: 16rpx;
-  background: #eff6ff;
-  border: 2rpx dashed #b3d8ff;
-  border-radius: 8rpx;
+  letter-spacing: 8rpx;
+  color: #0E6A4E;
+  background-color: #F3F8F5;
+  border: 2rpx dashed #A9C8BC;
+  border-radius: 14rpx;
+  padding: 22rpx;
+  margin: 28rpx 0 24rpx;
 }
 
 .modal-loc-info {
-  background: #f8fafc;
-  border-radius: 8rpx;
-  padding: 16rpx 20rpx;
-  font-size: 22rpx;
-  color: #475569;
-  text-align: left;
-  margin-bottom: 28rpx;
-  line-height: 1.6;
+  background-color: #FAF9F6;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
 }
 
-.font-bold {
-  font-weight: 600;
-  color: #1e293b;
+.loc-row {
+  display: flex;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+
+.loc-k {
+  width: 132rpx;
+  text-align: left;
+  color: #A2A8B0;
+  flex-shrink: 0;
+}
+
+.loc-v {
+  flex: 1;
+  text-align: left;
+  color: #4A5058;
 }
 
 .modal-close-btn {
   width: 100%;
-  height: 72rpx;
-  line-height: 72rpx;
-  border-radius: 36rpx;
-  background: #2563eb;
-  color: #ffffff;
-  font-size: 26rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 16rpx;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
+  font-size: 27rpx;
+  font-weight: 600;
+  border: none;
+  margin: 0;
+}
+
+.modal-close-btn::after {
   border: none;
 }
 </style>

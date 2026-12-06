@@ -56,9 +56,9 @@ const formatToolName = (name?: string) => {
 // 工具调用三态文案：失败时不得宣称"已调取业务事实"
 const toolChipText = (tc: NonNullable<ChatMessage['toolCall']>) => {
   const name = formatToolName(tc.toolName)
-  if (tc.status === 'CALLING') return `正在调用【${name}】查询...`
+  if (tc.status === 'CALLING') return `正在查询【${name}】...`
   if (tc.status === 'FAILED') return `【${name}】查询失败，以下为通用解答`
-  return `已调取【${name}】业务事实`
+  return `已查询【${name}】`
 }
 
 /**
@@ -559,10 +559,10 @@ onUnmounted(() => {
         <view class="pulse-dot"></view>
         <text class="status-title">在线</text>
         <text class="status-sep">·</text>
-        <text class="status-sub">知识库 + 大模型双通道</text>
+        <text class="status-sub">校园服务助手</text>
       </view>
       <button class="action-btn" @click="handleClearChat">
-        <app-icon name="trash" :size="24" color="#64748b" />
+        <app-icon name="trash" :size="24" color="#8A9099" />
         <text class="action-text">清空</text>
       </button>
     </view>
@@ -577,23 +577,23 @@ onUnmounted(() => {
       <!-- 首次进入迎宾引导卡片（历史加载完成前不渲染，避免欢迎卡闪现后跳变） -->
       <view class="welcome-card" v-if="!isLoadingHistory && messages.length === 0">
         <view class="bot-avatar-large">
-          <app-icon name="bot" :size="72" color="#2563eb" stroke-width="1.6" />
+          <app-icon name="bot" :size="72" color="#0E6A4E" stroke-width="1.5" />
         </view>
-        <text class="welcome-title">你好，同学！我是小智</text>
+        <text class="welcome-title">你好，我是小智</text>
         <text class="welcome-desc">
-          我是校园活动积分平台的 AI 智能小助理。我可以为您解答
-          <text class="highlight">活动报名、动态码打卡、GPS定位规则、积分兑换商城</text> 等问题。
+          校园活动与积分的问题都可以问我，例如
+          <text class="highlight">活动报名、动态码打卡、GPS定位规则、积分兑换商城</text>。
         </text>
 
         <!-- 登录态个性化提示 -->
         <view class="personal-hint-box" v-if="userStore.isLoggedIn">
-          <app-icon name="sparkles" :size="26" color="#2563eb" />
+          <app-icon name="sparkles" :size="26" color="#0E6A4E" />
           <text class="hint-text">
             已识别学生学籍【{{ userStore.userInfo?.name || '同学' }} ({{ userStore.userInfo?.studentNo }})】，可直接查询积分、活动、提货码！
           </text>
         </view>
         <view class="personal-hint-box unlogin" v-else @click="goToLogin">
-          <app-icon name="graduate" :size="26" color="#2563eb" />
+          <app-icon name="graduate" :size="26" color="#0E6A4E" />
           <text class="hint-text">
             当前未登录，个人数据查询需要先登录。<text class="link-text">点此登录个人账号</text>
           </text>
@@ -601,8 +601,8 @@ onUnmounted(() => {
 
         <!-- 常用快捷提问胶囊 -->
         <view class="recommend-title">
-          <app-icon name="sparkles" :size="24" color="#f59e0b" />
-          <text>大家都在问：</text>
+          <app-icon name="sparkles" :size="24" color="#A06A17" />
+          <text>你可以试着问</text>
         </view>
         <view class="faq-chips-grid">
           <view
@@ -652,13 +652,13 @@ onUnmounted(() => {
           <view class="msg-bubble-wrap">
             <!-- 来源标签 (知识库/大模型/工具调度) -->
             <view class="msg-source-tag" v-if="msg.role === 'assistant' && msg.source">
-              <text v-if="msg.source === 'KNOWLEDGE_BASE'" class="source-pill kb">官方权威解答</text>
-              <text v-else-if="msg.source === 'SECURITY_GUARD'" class="source-pill guard">安全护栏拦截</text>
-              <text v-else-if="msg.source === 'TOOL_AGENT'" class="source-pill tool">Function Calling 智能调度</text>
-              <text v-else-if="msg.source === 'LOCAL_AGENT'" class="source-pill synth">本地智能工具引擎</text>
-              <text v-else-if="msg.source === 'SENSENOVA'" class="source-pill ai">商汤 SenseNova 6.8</text>
-              <text v-else-if="msg.source === 'QWEN'" class="source-pill ai">通义千问 Qwen 3.8</text>
-              <text v-else class="source-pill ai">AI 智能推理</text>
+              <text v-if="msg.source === 'KNOWLEDGE_BASE'" class="source-pill kb">官方资料</text>
+              <text v-else-if="msg.source === 'SECURITY_GUARD'" class="source-pill guard">已拦截风险内容</text>
+              <text v-else-if="msg.source === 'TOOL_AGENT'" class="source-pill tool">实时数据查询</text>
+              <text v-else-if="msg.source === 'LOCAL_AGENT'" class="source-pill synth">站内工具查询</text>
+              <text v-else-if="msg.source === 'SENSENOVA'" class="source-pill ai">AI 回答</text>
+              <text v-else-if="msg.source === 'QWEN'" class="source-pill ai">AI 回答</text>
+              <text v-else class="source-pill ai">AI 回答</text>
             </view>
 
             <!-- Function Calling 状态指示卡片（区分调用中/成功/失败，失败不得宣称已调取事实） -->
@@ -667,7 +667,7 @@ onUnmounted(() => {
               :class="{ failed: msg.toolCall && msg.toolCall.status === 'FAILED' }"
               v-if="msg.role === 'assistant' && msg.toolCall"
             >
-              <app-icon name="zap" :size="24" :color="msg.toolCall.status === 'FAILED' ? '#b91c1c' : '#0284c7'" />
+              <app-icon name="zap" :size="24" :color="msg.toolCall.status === 'FAILED' ? '#B23B33' : '#0E6A4E'" />
               <text class="tool-chip-text">
                 {{ toolChipText(msg.toolCall) }}
               </text>
@@ -778,16 +778,16 @@ onUnmounted(() => {
       <scroll-view class="horizontal-prompts-bar" scroll-x v-if="messages.length > 0 && !isGenerating">
         <view class="prompts-wrap">
           <view class="prompt-pill" @click="handleQuickAsk('我当前还剩多少积分？')">
-            <app-icon name="coins" :size="24" color="#f59e0b" /><text>查可用积分</text>
+            <app-icon name="coins" :size="24" color="#A06A17" /><text>查可用积分</text>
           </view>
           <view class="prompt-pill" @click="handleQuickAsk('我参与过哪些活动？')">
-            <app-icon name="calendar" :size="24" color="#2563eb" /><text>查我的活动</text>
+            <app-icon name="calendar" :size="24" color="#0E6A4E" /><text>查我的活动</text>
           </view>
           <view class="prompt-pill" @click="handleQuickAsk('如何获得活动积分？')">
-            <app-icon name="file-text" :size="24" color="#10b981" /><text>积分规则</text>
+            <app-icon name="file-text" :size="24" color="#0E6A4E" /><text>积分规则</text>
           </view>
           <view class="prompt-pill" @click="handleQuickAsk('打卡超出范围怎么办？')">
-            <app-icon name="map-pin" :size="24" color="#ef4444" /><text>定位打卡帮助</text>
+            <app-icon name="map-pin" :size="24" color="#B23B33" /><text>定位打卡帮助</text>
           </view>
         </view>
       </scroll-view>
@@ -796,10 +796,10 @@ onUnmounted(() => {
       <view class="generating-control-bar" v-if="isGenerating">
         <view class="generating-status">
           <view class="spin-loader"></view>
-          <text class="gen-text">小智正在逐字推断生成中...</text>
+          <text class="gen-text">小智正在输入…</text>
         </view>
         <button class="stop-gen-btn" @click="handleStopGeneration">
-          <text class="stop-icon">⏹</text>
+          <text class="stop-icon">■</text>
           <text>停止生成</text>
         </button>
       </view>
@@ -823,7 +823,7 @@ onUnmounted(() => {
           :disabled="inputContent.trim().length === 0 || isGenerating"
           @click="() => sendMessage()"
         >
-          <app-icon name="send" :size="34" :color="inputContent.trim().length > 0 && !isGenerating ? '#ffffff' : '#64748b'" />
+          <app-icon name="send" :size="34" :color="inputContent.trim().length > 0 && !isGenerating ? '#ffffff' : '#8A9099'" />
         </button>
       </view>
     </view>
@@ -838,18 +838,17 @@ onUnmounted(() => {
      一个导航栏的高度，底部输入框被裁掉（实测 footer 底部超出视口 44px）。
      减去 --window-top（H5 为导航栏高度，小程序端为 0）后两端一致。 */
   height: calc(100vh - var(--window-top));
-  background-color: #f8fafc;
+  background-color: #F5F3EE;
   box-sizing: border-box;
 }
 
-/* 在线状态细条（白底浅色，与导航栏形成层级差异，而非叠加第二层深色） */
+/* 在线状态条 */
 .header-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8rpx 24rpx;
-  background-color: #ffffff;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 10rpx 32rpx;
+  background-color: #F5F3EE;
   flex-shrink: 0;
 }
 
@@ -863,31 +862,24 @@ onUnmounted(() => {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background-color: #10b981;
+  background-color: #0E6A4E;
   flex-shrink: 0;
-  animation: pulseAnim 2.4s infinite ease-in-out;
-}
-
-/* 只用透明度呼吸，比缩放更含蓄，避免在静态界面上抢注意力 */
-@keyframes pulseAnim {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
 }
 
 .status-title {
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 600;
-  color: #10b981;
+  color: #0E6A4E;
 }
 
 .status-sep {
-  font-size: 22rpx;
-  color: #cbd5e1;
+  font-size: 20rpx;
+  color: #C3C8CF;
 }
 
 .status-sub {
-  font-size: 22rpx;
-  color: #94a3b8;
+  font-size: 21rpx;
+  color: #A2A8B0;
 }
 
 .action-btn {
@@ -897,36 +889,35 @@ onUnmounted(() => {
   background-color: transparent;
   border: none;
   padding: 4rpx 10rpx;
-  border-radius: 20rpx;
-  color: #64748b;
+  border-radius: 16rpx;
+  color: #8A9099;
   line-height: 1.4;
   margin: 0;
 }
 
 .action-btn:active {
-  background-color: #f1f5f9;
+  background-color: #EFECE4;
 }
 
 .action-text {
-  font-size: 22rpx;
+  font-size: 21rpx;
 }
 
-/* 消息流区域 */
+/* 消息滚动区 */
 .chat-scroll-view {
   flex: 1;
   height: 0;
-  padding: 24rpx 24rpx 10rpx;
+  padding: 20rpx 32rpx 10rpx;
   box-sizing: border-box;
 }
 
 /* 迎宾卡片 */
 .welcome-card {
-  background-color: #ffffff;
+  background-color: #FFFFFF;
   border-radius: 24rpx;
-  padding: 36rpx 28rpx;
-  margin: 16rpx 8rpx 32rpx;
-  box-shadow: 0 4rpx 20rpx rgba(15, 23, 42, 0.05);
-  border: 1px solid #f1f5f9;
+  border: 1rpx solid #ECE9E2;
+  padding: 40rpx 30rpx;
+  margin: 12rpx 0 32rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -934,35 +925,32 @@ onUnmounted(() => {
 }
 
 .bot-avatar-large {
-  position: relative;
   width: 108rpx;
   height: 108rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background-color: #E4F0EB;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 20rpx;
-  box-shadow: 0 8rpx 24rpx rgba(59, 130, 246, 0.35);
+  margin-bottom: 22rpx;
 }
 
-
 .welcome-title {
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #0f172a;
-  margin-bottom: 12rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1D2129;
+  margin-bottom: 14rpx;
 }
 
 .welcome-desc {
   font-size: 24rpx;
-  line-height: 1.6;
-  color: #64748b;
-  margin-bottom: 24rpx;
+  line-height: 1.7;
+  color: #7A818B;
+  margin-bottom: 26rpx;
 }
 
 .welcome-desc .highlight {
-  color: #2563eb;
+  color: #0E6A4E;
   font-weight: 600;
 }
 
@@ -970,33 +958,30 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
-  border: 1px solid #bfdbfe;
-  border-radius: 16rpx;
-  padding: 16rpx 20rpx;
-  margin-bottom: 28rpx;
+  background-color: #F3F8F5;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  margin-bottom: 30rpx;
   text-align: left;
+  width: 100%;
 }
-
 
 .hint-text {
   font-size: 22rpx;
-  color: #1e40af;
-  line-height: 1.4;
+  color: #3D6B59;
+  line-height: 1.5;
 }
 
 .personal-hint-box.unlogin {
-  background: linear-gradient(135deg, #fefce8 0%, #fff7ed 100%);
-  border: 1px solid #fed7aa;
-  cursor: pointer;
+  background-color: #F8F1E3;
 }
 
 .personal-hint-box.unlogin .hint-text {
-  color: #9a3412;
+  color: #7C5A20;
 }
 
 .personal-hint-box .link-text {
-  color: #2563eb;
+  color: #0E6A4E;
   text-decoration: underline;
   margin-left: 8rpx;
   font-weight: 600;
@@ -1007,9 +992,9 @@ onUnmounted(() => {
   align-items: center;
   gap: 8rpx;
   align-self: flex-start;
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #334155;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #7A818B;
   margin-bottom: 16rpx;
 }
 
@@ -1024,58 +1009,52 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 14rpx;
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: #FAF9F6;
+  border: 1rpx solid #F1EEE7;
   border-radius: 16rpx;
-  padding: 16rpx 20rpx;
+  padding: 20rpx 22rpx;
   text-align: left;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .faq-chip:active {
-  background-color: #f1f5f9;
-  transform: scale(0.99);
+  background-color: #F1EFE9;
 }
 
 .chip-cat {
-  font-size: 20rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 10rpx;
-  font-weight: 700;
+  font-size: 19rpx;
+  color: #A2A8B0;
   flex-shrink: 0;
+  width: 52rpx;
 }
-
-.chip-cat.score { background-color: #fef3c7; color: #b45309; }
-.chip-cat.activity { background-color: #e0f2fe; color: #0369a1; }
-.chip-cat.gift { background-color: #fce7f3; color: #be185d; }
-.chip-cat.rule { background-color: #f3e8ff; color: #7e22ce; }
-.chip-cat.personal { background-color: #dcfce7; color: #15803d; }
 
 .chip-text {
   font-size: 24rpx;
-  color: #1e293b;
-  font-weight: 500;
+  color: #1D2129;
   flex: 1;
+  line-height: 1.4;
+}
+
+.personal-chip .chip-cat {
+  color: #0E6A4E;
 }
 
 /* 消息行 */
 .message-list {
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 30rpx;
 }
 
 .message-row {
   display: flex;
   align-items: flex-start;
   gap: 16rpx;
-  max-width: 90%;
+  max-width: 92%;
 }
 
 .message-row.user {
   align-self: flex-end;
-  /* DOM 顺序已是「气泡 → 头像」，用默认 row 就能让头像落在气泡右侧。
-     此前误加 row-reverse 会把头像推到气泡左边，与「自己的消息靠右」的对话语义相反。 */
   flex-direction: row;
   justify-content: flex-end;
 }
@@ -1085,22 +1064,27 @@ onUnmounted(() => {
 }
 
 .msg-avatar {
-  width: 68rpx;
-  height: 68rpx;
+  width: 64rpx;
+  height: 64rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background-color: #0E6A4E;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4rpx 12rpx rgba(59, 130, 246, 0.25);
   overflow: hidden;
 }
+
 .msg-avatar-img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
 }
+
+.user-avatar {
+  background-color: #1D2129;
+}
+
 .history-loading {
   display: flex;
   flex-direction: column;
@@ -1108,30 +1092,17 @@ onUnmounted(() => {
   gap: 16rpx;
   padding: 120rpx 0;
 }
+
 .history-loading-txt {
-  font-size: 24rpx;
-  color: #94a3b8;
+  font-size: 22rpx;
+  color: #A2A8B0;
 }
-.msg-tool-chip.failed {
-  background-color: #fef2f2;
-  border-color: #fecaca;
-  color: #b91c1c;
-}
-
-.user-avatar {
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-  box-shadow: 0 4rpx 12rpx rgba(14, 165, 233, 0.25);
-}
-
 
 .msg-bubble-wrap {
   display: flex;
   flex-direction: column;
   flex: 1;
-  /* 允许 flex 子项收缩，否则长文本/表格会把气泡撑破容器 */
   min-width: 0;
-  /* 行宽已由 .message-row 的 max-width 限制，这里不再叠加百分比，
-     否则两层 max-width 相乘（90% × 82%）会让气泡只有约 74% 宽，长回复被挤成细条 */
   max-width: 100%;
 }
 
@@ -1144,62 +1115,38 @@ onUnmounted(() => {
 }
 
 .source-pill {
-  font-size: 20rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 8rpx;
-  font-weight: 600;
-}
-
-.source-pill.kb {
-  background-color: #d1fae5;
-  color: #065f46;
-}
-
-.source-pill.tool {
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
-}
-
-.source-pill.synth {
-  background-color: #e0e7ff;
-  color: #3730a3;
-}
-
-.source-pill.ai {
-  background-color: #f1f5f9;
-  color: #475569;
+  font-size: 19rpx;
+  color: #A2A8B0;
 }
 
 .msg-tool-chip {
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12rpx;
+  background-color: #FAF9F6;
+  border: 1rpx solid #F1EEE7;
+  border-radius: 10rpx;
   padding: 8rpx 14rpx;
   margin-bottom: 8rpx;
-  font-size: 22rpx;
-  color: #475569;
 }
 
+.msg-tool-chip.failed {
+  background-color: #FAEDEB;
+  border-color: #F3DDD9;
+}
 
 .tool-chip-text {
-  font-size: 22rpx;
-  color: #334155;
+  font-size: 21rpx;
+  color: #7A818B;
 }
 
 .tool-chip-time {
-  font-size: 20rpx;
-  color: #64748b;
-  background: #e2e8f0;
-  padding: 2rpx 8rpx;
-  border-radius: 6rpx;
+  font-size: 19rpx;
+  color: #A2A8B0;
 }
 
 .msg-bubble {
-  padding: 20rpx 26rpx;
+  padding: 22rpx 26rpx;
   border-radius: 22rpx;
   font-size: 26rpx;
   line-height: 1.6;
@@ -1207,25 +1154,23 @@ onUnmounted(() => {
 }
 
 .msg-bubble.user {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  color: #ffffff;
+  background-color: #0E6A4E;
+  color: #F6F3EC;
   border-top-right-radius: 6rpx;
-  box-shadow: 0 4rpx 14rpx rgba(37, 99, 235, 0.25);
 }
 
 .msg-bubble.assistant {
-  background-color: #ffffff;
-  color: #0f172a;
-  border: 1px solid #e2e8f0;
+  background-color: #FFFFFF;
+  color: #1D2129;
+  border: 1rpx solid #ECE9E2;
   border-top-left-radius: 6rpx;
-  box-shadow: 0 2rpx 10rpx rgba(15, 23, 42, 0.04);
 }
 
 .bubble-text {
   white-space: pre-wrap;
 }
 
-/* ==================== 助手消息 Markdown 渲染 ==================== */
+/* ==================== Markdown 渲染 ==================== */
 .md-line {
   display: flex;
   flex-direction: row;
@@ -1240,128 +1185,121 @@ onUnmounted(() => {
 .md-text {
   flex: 1;
   min-width: 0;
-  font-size: 28rpx;
+  font-size: 27rpx;
   line-height: 1.7;
-  color: #1e293b;
+  color: #1D2129;
   word-break: break-word;
 }
 
-/* 标题层级：用字重与留白拉开层次，而不是靠更多颜色 */
 .md-h {
   font-weight: 700;
-  color: #0f172a;
+  color: #1D2129;
   line-height: 1.5;
 }
 .md-h1 { font-size: 34rpx; margin-top: 16rpx; }
 .md-h2 { font-size: 32rpx; margin-top: 14rpx; }
-.md-h3 { font-size: 30rpx; margin-top: 12rpx; }
-.md-h4 { font-size: 28rpx; margin-top: 10rpx; }
+.md-h3 { font-size: 29rpx; margin-top: 12rpx; }
+.md-h4 { font-size: 27rpx; margin-top: 10rpx; }
 .md-line.md-h:first-child { margin-top: 0; }
 
-/* 段落 */
 .md-p {
-  font-size: 28rpx;
+  font-size: 27rpx;
   line-height: 1.7;
-  color: #1e293b;
+  color: #1D2129;
 }
 
-/* 列表 */
 .md-li {
   padding-left: 2rpx;
 }
+
 .md-bullet {
   flex-shrink: 0;
-  font-size: 28rpx;
+  font-size: 27rpx;
   line-height: 1.7;
-  color: #3b82f6;
+  color: #0E6A4E;
   margin-right: 12rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* 引用块 */
 .md-quote {
-  border-left: 6rpx solid #93c5fd;
-  background-color: #f8fafc;
+  border-left: 5rpx solid #B9D4C7;
+  background-color: #FAF9F6;
   border-radius: 0 10rpx 10rpx 0;
   padding: 10rpx 16rpx;
   margin: 6rpx 0;
 }
 
-/* 分隔线 */
 .md-hr-bar {
   width: 100%;
   height: 2rpx;
-  background-color: #e2e8f0;
+  background-color: #ECE9E2;
   margin: 14rpx 0;
 }
 
-/* 行内代码 */
 .md-inline-code {
-  background-color: #f1f5f9;
-  color: #1d4ed8;
+  background-color: #F1EFE9;
+  color: #0E6A4E;
   padding: 2rpx 8rpx;
   border-radius: 6rpx;
-  font-size: 26rpx;
+  font-size: 25rpx;
 }
 
-/* 代码块 */
 .md-code-block {
   display: block;
   width: 100%;
-  background-color: #0f172a;
+  background-color: #1D2129;
   border-radius: 12rpx;
   padding: 16rpx 20rpx;
 }
+
 .md-code-text {
-  font-size: 24rpx;
+  font-size: 23rpx;
   line-height: 1.65;
-  color: #e2e8f0;
+  color: #E9E5DC;
   word-break: break-all;
   white-space: pre-wrap;
 }
 
-/* 强调 */
-.md-bold { font-weight: 700; color: #0f172a; }
-.md-italic { font-style: italic; color: #64748b; }
+.md-bold { font-weight: 700; color: #1D2129; }
+.md-italic { font-style: italic; color: #7A818B; }
 
-/* 表格 */
 .md-tr {
   display: block;
   margin: 4rpx 0;
 }
+
 .md-tr-inner {
   display: flex;
   flex-direction: row;
   width: 100%;
-  border-bottom: 1rpx solid #e2e8f0;
+  border-bottom: 1rpx solid #ECE9E2;
 }
+
 .md-tr-head .md-tr-inner {
-  border-bottom: 1rpx solid #cbd5e1;
+  border-bottom: 1rpx solid #DDD8CC;
 }
+
 .md-td {
   flex: 1;
   min-width: 0;
-  font-size: 24rpx;
+  font-size: 23rpx;
   line-height: 1.6;
-  padding: 8rpx 8rpx;
-  color: #334155;
+  padding: 8rpx;
+  color: #4A5058;
   word-break: break-word;
 }
+
 .md-th {
-  font-weight: 700;
-  color: #0f172a;
-  background-color: #f1f5f9;
-}
-.md-th.md-td {
-  border-radius: 6rpx 6rpx 0 0;
+  font-weight: 600;
+  color: #1D2129;
+  background-color: #FAF9F6;
 }
 
-/* 打字机闪烁光标 */
 .typing-cursor {
   display: inline-block;
   width: 4rpx;
-  height: 28rpx;
-  background-color: #2563eb;
+  height: 26rpx;
+  background-color: #0E6A4E;
   margin-left: 6rpx;
   vertical-align: middle;
   animation: cursorBlink 0.8s infinite;
@@ -1373,9 +1311,9 @@ onUnmounted(() => {
 }
 
 .msg-time {
-  font-size: 20rpx;
-  color: #94a3b8;
-  margin-top: 6rpx;
+  font-size: 19rpx;
+  color: #B4B9C0;
+  margin-top: 8rpx;
   padding: 0 6rpx;
 }
 
@@ -1385,14 +1323,13 @@ onUnmounted(() => {
 
 /* 底部交互区 */
 .chat-footer-bar {
-  background-color: #ffffff;
-  border-top: 1px solid #e2e8f0;
-  padding: 16rpx 24rpx 36rpx;
+  background-color: #FFFFFF;
+  border-top: 1rpx solid #ECE9E2;
+  padding: 16rpx 32rpx calc(20rpx + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 16rpx;
   flex-shrink: 0;
-  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.03);
 }
 
 .horizontal-prompts-bar {
@@ -1402,36 +1339,34 @@ onUnmounted(() => {
 .prompts-wrap {
   display: flex;
   gap: 14rpx;
-  padding: 4rpx 0;
+  padding: 2rpx 0;
 }
 
 .prompt-pill {
   display: inline-flex;
   align-items: center;
   gap: 6rpx;
-  font-size: 22rpx;
-  color: #475569;
-  background-color: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  font-size: 21rpx;
+  color: #6B7280;
+  background-color: #FAF9F6;
+  border: 1rpx solid #F1EEE7;
   padding: 10rpx 20rpx;
-  border-radius: 24rpx;
-  font-weight: 500;
+  border-radius: 999rpx;
   flex-shrink: 0;
 }
 
 .prompt-pill:active {
-  background-color: #e2e8f0;
+  background-color: #F1EFE9;
 }
 
-/* 正在生成提示栏 */
+/* 生成状态条 */
 .generating-control-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10rpx 16rpx;
-  background-color: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 16rpx;
+  padding: 10rpx 20rpx;
+  background-color: #F3F8F5;
+  border-radius: 14rpx;
 }
 
 .generating-status {
@@ -1441,10 +1376,10 @@ onUnmounted(() => {
 }
 
 .spin-loader {
-  width: 24rpx;
-  height: 24rpx;
-  border: 4rpx solid #bbf7d0;
-  border-top-color: #16a34a;
+  width: 22rpx;
+  height: 22rpx;
+  border: 3rpx solid #C9E0D6;
+  border-top-color: #0E6A4E;
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -1454,27 +1389,29 @@ onUnmounted(() => {
 }
 
 .gen-text {
-  font-size: 22rpx;
-  color: #166534;
-  font-weight: 500;
+  font-size: 21rpx;
+  color: #0E6A4E;
 }
 
 .stop-gen-btn {
   display: flex;
   align-items: center;
   gap: 6rpx;
-  background-color: #fee2e2;
-  color: #b91c1c;
-  border: 1px solid #fca5a5;
-  border-radius: 20rpx;
-  font-size: 22rpx;
-  font-weight: 600;
+  background-color: transparent;
+  color: #B23B33;
+  border: 1rpx solid #E9C9C5;
+  border-radius: 999rpx;
+  font-size: 21rpx;
   padding: 6rpx 18rpx;
   margin: 0;
   line-height: 1.4;
 }
 
-/* 输入控制行 */
+.stop-gen-btn::after {
+  border: none;
+}
+
+/* 输入区 */
 .input-controls-row {
   display: flex;
   align-items: flex-end;
@@ -1483,56 +1420,48 @@ onUnmounted(() => {
 
 .chat-input {
   flex: 1;
-  background-color: #f8fafc;
-  border: 1px solid #cbd5e1;
+  background-color: #F5F3EE;
+  border: 1rpx solid #ECE9E2;
   border-radius: 20rpx;
   padding: 16rpx 22rpx;
   font-size: 26rpx;
   line-height: 1.5;
-  min-height: 72rpx;
-  max-height: 160rpx;
-  color: #0f172a;
+  min-height: 76rpx;
+  max-height: 170rpx;
+  color: #1D2129;
   box-sizing: border-box;
 }
 
 .input-placeholder {
-  color: #94a3b8;
+  color: #A2A8B0;
   font-size: 24rpx;
 }
 
 .send-btn {
-  width: 72rpx;
-  height: 72rpx;
+  width: 76rpx;
+  height: 76rpx;
   border-radius: 50%;
-  background-color: #cbd5e1;
-  color: #ffffff;
+  background-color: #E9E6DF;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
   margin: 0;
   flex-shrink: 0;
-  transition: all 0.2s ease;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.08);
+  transition: background-color 0.2s ease;
 }
 
 .send-btn.active {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  box-shadow: 0 4rpx 14rpx rgba(37, 99, 235, 0.35);
+  background-color: #0E6A4E;
 }
 
-.source-pill.guard {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
+/* HITL 写操作确认卡片 */
 .hitl-action-card {
-  margin-top: 12rpx;
-  padding: 20rpx 22rpx;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.05);
+  margin-top: 14rpx;
+  padding: 22rpx 24rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid #E0DCD3;
+  border-radius: 18rpx;
   display: flex;
   flex-direction: column;
   gap: 10rpx;
@@ -1545,29 +1474,30 @@ onUnmounted(() => {
 }
 
 .hitl-badge {
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 600;
-  color: #1d4ed8;
-  background-color: #eff6ff;
+  color: #0E6A4E;
+  background-color: #E4F0EB;
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
 }
 
 .hitl-ttl {
-  font-size: 20rpx;
-  color: #64748b;
+  font-size: 19rpx;
+  color: #A2A8B0;
+  font-variant-numeric: tabular-nums;
 }
 
 .hitl-title {
   font-size: 28rpx;
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 600;
+  color: #1D2129;
 }
 
 .hitl-summary {
-  font-size: 24rpx;
-  line-height: 1.5;
-  color: #475569;
+  font-size: 23rpx;
+  line-height: 1.55;
+  color: #6B7280;
 }
 
 .hitl-actions {
@@ -1580,51 +1510,55 @@ onUnmounted(() => {
   flex: 1;
   height: 68rpx;
   line-height: 68rpx;
-  font-size: 26rpx;
-  border-radius: 12rpx;
+  font-size: 25rpx;
+  border-radius: 14rpx;
   border: none;
   margin: 0;
 }
 
+.hitl-btn::after {
+  border: none;
+}
+
 .hitl-btn.cancel {
-  background-color: #f1f5f9;
-  color: #475569;
+  background-color: #F5F3EE;
+  color: #4A5058;
 }
 
 .hitl-btn.confirm {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
   font-weight: 600;
 }
 
 .hitl-result {
   margin-top: 6rpx;
-  padding: 12rpx 16rpx;
-  border-radius: 10rpx;
-  font-size: 24rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 12rpx;
+  font-size: 23rpx;
   display: flex;
   flex-direction: column;
   gap: 6rpx;
 }
 
 .hitl-result.executed {
-  background-color: #ecfdf5;
-  color: #065f46;
+  background-color: #F3F8F5;
+  color: #0E6A4E;
 }
 
 .hitl-result.cancelled {
-  background-color: #f8fafc;
-  color: #64748b;
+  background-color: #FAF9F6;
+  color: #7A818B;
 }
 
 .hitl-result.error {
-  background-color: #fef2f2;
-  color: #991b1b;
+  background-color: #FAEDEB;
+  color: #B23B33;
 }
 
 .hitl-pickup-code {
   font-weight: 700;
-  font-size: 26rpx;
+  font-size: 25rpx;
+  font-variant-numeric: tabular-nums;
 }
-
 </style>

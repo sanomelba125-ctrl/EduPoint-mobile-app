@@ -65,7 +65,7 @@ const updateUserMarker = (loc: AMapLocationResult) => {
       position,
       title: '我的位置',
       label: {
-        content: '<div style="background:#10b981;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(16,185,129,0.4);">📍 我的位置</div>',
+        content: '<div style="background:#0E6A4E;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(14,106,78,0.4);">📍 我的位置</div>',
         direction: 'top',
         offset: new AMap.Pixel(0, -4)
       }
@@ -299,7 +299,7 @@ const initNavMap = async () => {
       position: [actLng, actLat],
       title: act.locationName || '活动打卡点',
       label: {
-        content: `<div style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(239,68,68,0.4);">🏁 ${act.locationName || '打卡点'}</div>`,
+        content: `<div style="background:#B23B33;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(178,59,51,0.4);">🏁 ${act.locationName || '打卡点'}</div>`,
         direction: 'top',
         offset: new AMap.Pixel(0, -4)
       }
@@ -311,10 +311,10 @@ const initNavMap = async () => {
       fenceCircleInstance = new AMap.Circle({
         center: [actLng, actLat],
         radius: Number(act.locationRadius),
-        strokeColor: '#2563eb',
+        strokeColor: '#0E6A4E',
         strokeWeight: 2,
         strokeOpacity: 0.6,
-        fillColor: '#3b82f6',
+        fillColor: '#7FBFA3',
         fillOpacity: 0.12,
         strokeStyle: 'dashed'
       })
@@ -400,7 +400,7 @@ const drawNavigationRoute = async () => {
 
     directLineInstance = new AMap.Polyline({
       path: [startPos, endPos],
-      strokeColor: '#2563eb',
+      strokeColor: '#0E6A4E',
       strokeWeight: 6,
       strokeOpacity: 0.85,
       strokeStyle: 'dashed',
@@ -1076,7 +1076,7 @@ onUnmounted(() => {
             <view v-if="navRouteInfo" class="nav-guidance-card">
               <view class="nav-guide-top">
                 <view class="nav-guide-target">
-                  <app-icon name="map-pin" :size="30" color="#2563eb" />
+                  <app-icon name="map-pin" :size="30" color="#0E6A4E" />
                   <text class="guide-target-name">{{ activity.locationName || '活动打卡点' }}</text>
                 </view>
                 <view class="nav-guide-stats">
@@ -1181,11 +1181,11 @@ onUnmounted(() => {
 <style scoped>
 .detail-page-shell {
   min-height: 100vh;
-  background-color: #f5f6f8;
-  padding-bottom: 128rpx;
+  background-color: #F5F3EE;
+  padding-bottom: calc(150rpx + env(safe-area-inset-bottom, 0px));
 }
 
-/* 加载中与空状态卡片 */
+/* 加载中与空状态 */
 .detail-state-card {
   display: flex;
   flex-direction: column;
@@ -1196,10 +1196,10 @@ onUnmounted(() => {
 }
 
 .detail-state-spinner {
-  width: 56rpx;
-  height: 56rpx;
-  border: 4rpx solid #e2e8f0;
-  border-top-color: #2563eb;
+  width: 52rpx;
+  height: 52rpx;
+  border: 4rpx solid #E6E2DA;
+  border-top-color: #0E6A4E;
   border-radius: 50%;
   animation: spinLoading 0.8s linear infinite;
 }
@@ -1209,119 +1209,125 @@ onUnmounted(() => {
   to { transform: rotate(360deg); }
 }
 
-.detail-state-icon {
-  font-size: 64rpx;
-  margin-bottom: 8rpx;
-}
-
 .detail-state-text {
-  font-size: 26rpx;
-  color: #64748b;
+  font-size: 25rpx;
+  color: #8A9099;
 }
 
 .detail-retry-btn {
   margin-top: 20rpx;
   font-size: 24rpx;
-  padding: 8rpx 36rpx;
-  background-color: #2563eb;
-  color: #ffffff;
+  padding: 0 40rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
   border-radius: 999rpx;
   border: none;
 }
 
-/* 头部 Hero */
+.detail-retry-btn::after {
+  border: none;
+}
+
+/* ============ 头部 ============ */
 .detail-hero-box {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
-  color: #ffffff;
-  padding: 36rpx 28rpx 40rpx;
+  background-color: #F5F3EE;
+  color: #1D2129;
+  padding: 30rpx 32rpx 16rpx;
 }
 
 .hero-tag-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12rpx;
-  margin-bottom: 16rpx;
+  gap: 14rpx;
+  margin-bottom: 20rpx;
 }
 
 .hero-tag {
-  font-size: 22rpx;
-  padding: 6rpx 16rpx;
-  border-radius: 6rpx;
+  font-size: 20rpx;
   font-weight: 500;
+  border-radius: 8rpx;
+  padding: 4rpx 14rpx;
 }
 
 .tag-primary {
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background-color: transparent;
+  color: #0E6A4E;
+  padding-left: 0;
+  font-weight: 600;
+  letter-spacing: 1rpx;
 }
 
 .tag-warning {
-  background-color: #f59e0b;
-  color: #ffffff;
+  background-color: #F8F1E3;
+  color: #A06A17;
 }
 
-/* 手动刷新胶囊按键 */
+/* 状态色（覆盖各语义） */
+.tag-status-success { background-color: #E4F0EB; color: #0E6A4E; }
+.tag-status-warning { background-color: #F8F1E3; color: #A06A17; }
+.tag-status-info { background-color: #F1EFE9; color: #7A818B; }
+.tag-status-primary { background-color: #E4F0EB; color: #0E6A4E; }
+.tag-status-danger { background-color: #FAEDEB; color: #B23B33; }
+
 .manual-refresh-pill {
   display: inline-flex;
   align-items: center;
   gap: 6rpx;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  padding: 6rpx 16rpx;
+  background-color: transparent;
+  border: 1rpx solid #E0DCD3;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
   margin-left: auto;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
 }
 
 .manual-refresh-pill:active {
-  transform: scale(0.94);
-  background: rgba(255, 255, 255, 0.35);
+  background-color: #EFECE4;
 }
 
 .refresh-pill-svg {
   width: 22rpx;
   height: 22rpx;
-  fill: #ffffff;
+  fill: #8A9099;
 }
 
 .refresh-pill-text {
   font-size: 20rpx;
-  color: #ffffff;
-  font-weight: 500;
+  color: #8A9099;
 }
 
 .hero-title {
-  font-size: 36rpx;
+  font-size: 42rpx;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
+  letter-spacing: 0.5rpx;
   margin-bottom: 12rpx;
+  color: #1D2129;
 }
 
 .hero-organizer {
-  font-size: 24rpx;
-  color: #cbd5e1;
+  font-size: 22rpx;
+  color: #8A9099;
 }
 
-/* 详情卡片容器 */
+/* ============ 卡片容器 ============ */
 .detail-body-container {
-  padding: 20rpx 24rpx;
+  padding: 8rpx 32rpx 24rpx;
   display: flex;
   flex-direction: column;
   gap: 20rpx;
 }
 
 .uni-card {
-  background-color: #ffffff;
-  border-radius: 16rpx;
-  border: 1px solid #e2e8f0;
-  padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.02);
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
+  padding: 28rpx;
 }
 
-/* 积分与名额指标 */
+/* 积分与名额 */
 .quota-points-card {
   display: flex;
   flex-direction: column;
@@ -1334,23 +1340,26 @@ onUnmounted(() => {
 }
 
 .meta-label {
-  font-size: 22rpx;
-  color: #64748b;
-  margin-bottom: 4rpx;
+  font-size: 21rpx;
+  color: #8A9099;
+  margin-bottom: 8rpx;
 }
 
 .meta-points-val {
-  font-size: 44rpx;
+  font-size: 46rpx;
   font-weight: 700;
-  color: #f59e0b;
+  color: #A06A17;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1rpx;
 }
 
 .pts-unit {
-  font-size: 24rpx;
-  font-weight: normal;
-  color: #64748b;
-  margin-left: 6rpx;
+  font-size: 22rpx;
+  font-weight: 400;
+  color: #9AA1AB;
+  margin-left: 8rpx;
+  letter-spacing: 0;
 }
 
 .quota-points-right {
@@ -1358,112 +1367,100 @@ onUnmounted(() => {
 }
 
 .quota-number-line {
-  font-size: 26rpx;
+  font-size: 27rpx;
   font-weight: 600;
-  color: #1e293b;
+  color: #1D2129;
   display: flex;
   align-items: center;
-  gap: 8rpx;
-  margin-top: 6rpx;
+  justify-content: flex-end;
+  gap: 10rpx;
+  margin-top: 8rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 .badge-available {
-  background-color: #ecfdf5;
-  color: #10b981;
-  font-size: 20rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 4rpx;
-  border: 1px solid #c2e7b0;
+  background-color: #E4F0EB;
+  color: #0E6A4E;
+  font-size: 18rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
 }
 
 .badge-waitlist {
-  background-color: #fffbeb;
-  color: #f59e0b;
-  font-size: 20rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 4rpx;
-  border: 1px solid #f5dab1;
+  background-color: #F8F1E3;
+  color: #A06A17;
+  font-size: 18rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
 }
 
 .badge-full {
-  background-color: #f4f4f5;
-  color: #64748b;
-  font-size: 20rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 4rpx;
-  border: 1px solid #e9e9eb;
+  background-color: #F1EFE9;
+  color: #7A818B;
+  font-size: 18rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
 }
 
-/* 详情页报名进度条 */
 .detail-progress-wrap {
-  margin-top: 18rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #f2f3f5;
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F1EEE7;
 }
 
 .detail-progress-track {
-  height: 10rpx;
-  background-color: #f0f2f5;
-  border-radius: 5rpx;
+  height: 8rpx;
+  background-color: #F0EDE6;
+  border-radius: 4rpx;
   overflow: hidden;
 }
 
 .detail-progress-fill {
   height: 100%;
-  background-color: #2563eb;
-  border-radius: 5rpx;
+  background-color: #0E6A4E;
+  border-radius: 4rpx;
   transition: width 0.3s ease;
 }
 
 .detail-progress-fill.full {
-  background-color: #f59e0b;
+  background-color: #A06A17;
 }
 
 .detail-progress-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10rpx;
-  font-size: 22rpx;
-  color: #64748b;
+  margin-top: 12rpx;
+  font-size: 21rpx;
+  color: #A2A8B0;
 }
 
 .progress-sub {
-  color: #475569;
+  color: #8A9099;
 }
 
 .progress-percent {
-  font-weight: 700;
-  color: #2563eb;
+  font-weight: 600;
+  color: #0E6A4E;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-percent.full-text {
-  color: #f59e0b;
+  color: #A06A17;
 }
 
-/* 我的报名状态提示 */
+/* 我的报名状态 */
 .my-status-banner {
-  border-radius: 12rpx;
-  padding: 20rpx 24rpx;
+  border-radius: 18rpx;
+  padding: 22rpx 24rpx;
 }
 
-.banner-ENROLLED {
-  background-color: #eff6ff;
-  border: 1px solid #b3d8ff;
-  color: #2563eb;
-}
-
-.banner-WAITLIST {
-  background-color: #fffbeb;
-  border: 1px solid #faecd8;
-  color: #f59e0b;
-}
-
-.banner-COMPLETED {
-  background-color: #ecfdf5;
-  border: 1px solid #c2e7b0;
-  color: #10b981;
-}
+.banner-ENROLLED { background-color: #F3F8F5; color: #0E6A4E; }
+.banner-WAITLIST { background-color: #F8F1E3; color: #A06A17; }
+.banner-COMPLETED { background-color: #F3F8F5; color: #0E6A4E; }
 
 .status-tip-row {
   display: flex;
@@ -1472,45 +1469,45 @@ onUnmounted(() => {
 }
 
 .tip-svg {
-  width: 40rpx;
-  height: 40rpx;
+  width: 38rpx;
+  height: 38rpx;
   flex-shrink: 0;
 }
 
-.tip-svg-success { fill: #2563eb; }
-.tip-svg-warning { fill: #f59e0b; }
-.tip-svg-completed { fill: #10b981; }
+.tip-svg-success { fill: #0E6A4E; }
+.tip-svg-warning { fill: #A06A17; }
+.tip-svg-completed { fill: #0E6A4E; }
 
 .tip-text-box {
   flex: 1;
 }
 
 .tip-strong {
-  font-size: 26rpx;
-  font-weight: 700;
+  font-size: 25rpx;
+  font-weight: 600;
 }
 
 .tip-desc {
-  font-size: 22rpx;
-  opacity: 0.88;
+  font-size: 21rpx;
+  opacity: 0.8;
   margin-top: 4rpx;
+  color: #6B7280;
 }
 
 .tip-action-btn {
-  font-size: 22rpx;
-  color: #ef4444;
-  border: 1px solid #fbc4c4;
-  background-color: #ffffff;
-  padding: 6rpx 18rpx;
-  border-radius: 8rpx;
-  font-weight: 500;
+  font-size: 21rpx;
+  color: #6B7280;
+  border: 1rpx solid #E6E2DA;
+  background-color: #FFFFFF;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
 }
 
-/* 单元格信息 */
+/* ============ 基本信息 ============ */
 .meta-info-card {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 24rpx;
 }
 
 .meta-cell {
@@ -1520,322 +1517,94 @@ onUnmounted(() => {
 }
 
 .cell-svg {
-  width: 32rpx;
-  height: 32rpx;
-  fill: #64748b;
+  width: 30rpx;
+  height: 30rpx;
+  fill: #A2A8B0;
   flex-shrink: 0;
-  margin-top: 2rpx;
-}
-
-.cell-title {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.cell-desc {
-  font-size: 24rpx;
-  color: #475569;
   margin-top: 4rpx;
 }
 
-/* GPS 雷达围栏模拟预览 */
-.gps-radar-preview {
-  width: 100%;
-  min-height: 320rpx;
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12rpx;
-  margin-top: 10rpx;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20rpx 16rpx;
-  box-sizing: border-box;
-  overflow: hidden;
-  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
-  background-size: 28rpx 28rpx;
+.cell-content {
+  flex: 1;
+  min-width: 0;
 }
 
-.radar-circle {
-  width: 210rpx;
-  height: 210rpx;
-  border-radius: 50%;
-  border: 2rpx dashed #2563eb;
-  background-color: rgba(64, 158, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.radar-text {
-  font-size: 20rpx;
-  color: #2563eb;
+.cell-title {
+  font-size: 25rpx;
   font-weight: 600;
+  color: #1D2129;
 }
 
-.radar-center-marker {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -85%);
-  z-index: 10;
-}
-
-.marker-svg {
-  width: 36rpx;
-  height: 36rpx;
-  fill: #ef4444;
-}
-
-
-/* 大纲与出勤须知 */
-.card-section-title {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 14rpx;
-}
-
-.section-paragraph {
-  font-size: 26rpx;
-  color: #475569;
-  line-height: 1.7;
-}
-
-.attendance-notice-box {
-  margin-top: 20rpx;
-  padding: 20rpx;
-  background-color: #fffbeb;
-  border-radius: 8rpx;
-  border: 1px solid #faecd8;
-}
-
-.notice-title {
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #f59e0b;
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  margin-bottom: 6rpx;
-}
-
-.notice-svg {
-  width: 28rpx;
-  height: 28rpx;
-  fill: #f59e0b;
-}
-
-.notice-content {
+.cell-desc {
   font-size: 23rpx;
-  color: #64748b;
+  color: #6B7280;
+  margin-top: 6rpx;
   line-height: 1.5;
 }
-
-/* 底部固定操作栏 */
-.bottom-fix-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 104rpx;
-  background-color: #ffffff;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  padding: 0 24rpx;
-  gap: 16rpx;
-  z-index: 100;
-  box-sizing: border-box;
-}
-
-.enroll-btn {
-  flex: 1;
-  height: 76rpx;
-  line-height: 76rpx;
-  border-radius: 8rpx;
-  font-size: 26rpx;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  color: #ffffff;
-  transition: all 0.15s ease;
-}
-
-.enroll-btn:active {
-  transform: scale(0.98);
-}
-
-.btn-primary {
-  background-color: #2563eb;
-}
-
-.btn-warning {
-  background-color: #f59e0b;
-}
-
-.btn-success {
-  background-color: #10b981;
-}
-
-.btn-secondary {
-  background-color: #fef2f2;
-  border: 1px solid #fbc4c4;
-  color: #ef4444;
-  flex: 0 0 200rpx;
-}
-
-.btn-danger-outline {
-  background-color: #fef2f2;
-  border: 1px solid #fbc4c4;
-  color: #ef4444;
-  flex: 0 0 190rpx;
-}
-
-.btn-enrolled-disabled {
-  background-color: #e2e8f0 !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #64748b !important;
-  cursor: not-allowed;
-  flex: 0 0 160rpx;
-}
-
-.btn-warning-outline {
-  background-color: #fffbeb;
-  border: 1px solid #faecd8;
-  color: #f59e0b;
-  flex: 0 0 190rpx;
-}
-
-.btn-warning-disabled {
-  background-color: #faecd8 !important;
-  border: 1px solid #f5dab1 !important;
-  color: #f59e0b !important;
-  cursor: not-allowed;
-}
-
-.btn-disabled {
-  background-color: #cbd5e1;
-}
-
-.btn-success-disabled {
-  background-color: #ecfdf5 !important;
-  border: 1px solid #c2e7b0 !important;
-  color: #10b981 !important;
-  cursor: not-allowed;
-}
-
-.btn-info-outline {
-  background-color: #f4f4f5 !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #475569 !important;
-}
-
-.tag-status-success {
-  background-color: #10b981;
-  color: #ffffff;
-}
-
-.tag-status-warning {
-  background-color: #f59e0b;
-  color: #ffffff;
-}
-
-.tag-status-info {
-  background-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-}
-
-/* 已报名等主色态徽章（此前缺失导致徽章只剩裸白字） */
-.tag-status-primary {
-  background-color: #3b82f6;
-  color: #ffffff;
-}
-
-.tag-status-danger {
-  background-color: #ef4444;
-  color: #ffffff;
-}
-
-/* ================= 地图导航与定位测距样式 ================= */
 
 .cell-header-line {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
+  gap: 16rpx;
 }
 
 .cell-sub-address {
-  font-size: 22rpx;
-  color: #64748b;
+  font-size: 21rpx;
+  color: #A2A8B0;
   margin-top: 6rpx;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-/* 一键导航胶囊按钮 */
+/* 导航胶囊按钮 */
 .nav-trigger-capsule {
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #ffffff;
-  padding: 8rpx 18rpx;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
+  padding: 8rpx 20rpx;
   border-radius: 999rpx;
-  box-shadow: 0 4rpx 12rpx rgba(37, 99, 235, 0.28);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
+  flex-shrink: 0;
 }
 
 .nav-trigger-capsule:active {
-  transform: scale(0.95);
-  box-shadow: 0 2rpx 6rpx rgba(37, 99, 235, 0.2);
+  opacity: 0.85;
 }
 
 .nav-trigger-capsule.nav-active {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  box-shadow: 0 4rpx 14rpx rgba(239, 68, 68, 0.35);
+  background-color: #B23B33;
 }
 
 .nav-capsule-svg {
-  width: 24rpx;
-  height: 24rpx;
-  fill: #ffffff;
+  width: 22rpx;
+  height: 22rpx;
+  fill: #FFFFFF;
 }
 
 .nav-capsule-text {
-  font-size: 22rpx;
-  font-weight: 600;
-  letter-spacing: 0.5rpx;
+  font-size: 21rpx;
+  font-weight: 500;
 }
 
-/* 学生当前定位与距离测算横幅 */
+/* ============ 定位测距横幅 ============ */
 .location-distance-banner {
-  margin-top: 18rpx;
-  border-radius: 12rpx;
-  padding: 16rpx 20rpx;
+  margin-top: 4rpx;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid transparent;
-  transition: all 0.3s ease;
+  background-color: #FAF9F6;
 }
 
 .location-distance-banner.in-fence {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background-color: #F3F8F5;
 }
 
 .location-distance-banner.out-fence {
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background-color: #FAF9F6;
 }
 
 .dist-status-left {
@@ -1847,33 +1616,14 @@ onUnmounted(() => {
 }
 
 .status-pulse-dot {
-  width: 14rpx;
-  height: 14rpx;
+  width: 12rpx;
+  height: 12rpx;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.pulse-green {
-  background: #10b981;
-  box-shadow: 0 0 10rpx #10b981;
-  animation: pulseGreenAnim 2s infinite ease-in-out;
-}
-
-.pulse-blue {
-  background: #3b82f6;
-  box-shadow: 0 0 10rpx #3b82f6;
-  animation: pulseBlueAnim 2s infinite ease-in-out;
-}
-
-@keyframes pulseGreenAnim {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 16rpx #059669; }
-}
-
-@keyframes pulseBlueAnim {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 16rpx #2563eb; }
-}
+.pulse-green { background-color: #0E6A4E; }
+.pulse-blue { background-color: #A06A17; }
 
 .dist-status-texts {
   display: flex;
@@ -1884,26 +1634,18 @@ onUnmounted(() => {
 }
 
 .dist-status-main {
-  font-size: 24rpx;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 23rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.green-text {
-  color: #15803d;
-}
-
-.blue-text {
-  color: #1d4ed8;
-}
-
-.orange-text {
-  color: #b45309;
-}
+.green-text { color: #0E6A4E; }
+.blue-text { color: #4A5058; }
+.orange-text { color: #A06A17; }
 
 .dist-status-sub {
-  font-size: 20rpx;
-  color: #64748b;
+  font-size: 19rpx;
+  color: #A2A8B0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1911,17 +1653,15 @@ onUnmounted(() => {
 
 .dist-refresh-btn {
   padding: 8rpx;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .refresh-svg-icon {
-  width: 32rpx;
-  height: 32rpx;
-  fill: #64748b;
-  transition: transform 0.2s ease;
+  width: 30rpx;
+  height: 30rpx;
+  fill: #8A9099;
 }
 
 .spinning {
@@ -1933,208 +1673,255 @@ onUnmounted(() => {
   to { transform: rotate(360deg); }
 }
 
-/* 雷达底部快捷导航条 */
+/* ============ GPS 雷达预览 ============ */
+.gps-radar-preview {
+  width: 100%;
+  min-height: 300rpx;
+  background-color: #FAF9F6;
+  border-radius: 16rpx;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 16rpx;
+  overflow: hidden;
+  background-image: radial-gradient(#DDD8CC 1.5px, transparent 1.5px);
+  background-size: 30rpx 30rpx;
+}
+
+.radar-circle {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+  border: 2rpx dashed #8FB5A6;
+  background-color: rgba(14, 106, 78, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.radar-text {
+  font-size: 19rpx;
+  color: #0E6A4E;
+  font-weight: 600;
+}
+
+.radar-center-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -82%);
+  z-index: 10;
+}
+
+.marker-svg {
+  width: 34rpx;
+  height: 34rpx;
+  fill: #B23B33;
+}
+
 .radar-quick-nav-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  box-sizing: border-box;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(10px);
-  border-radius: 8rpx;
-  padding: 12rpx 20rpx;
-  margin-top: 16rpx;
-  cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: background 0.2s ease;
+  background-color: #FFFFFF;
+  border-radius: 12rpx;
+  padding: 14rpx 20rpx;
+  margin-top: 18rpx;
+  border: 1rpx solid #ECE9E2;
 }
 
 .radar-quick-nav-bar:active {
-  background: rgba(15, 23, 42, 0.8);
+  background-color: #F7F5F0;
 }
 
 .quick-nav-label {
-  font-size: 22rpx;
-  color: #94a3b8;
+  font-size: 21rpx;
+  color: #8A9099;
 }
 
 .quick-nav-link {
   display: inline-flex;
   align-items: center;
   gap: 4rpx;
-  font-size: 22rpx;
-  color: #38bdf8;
+  font-size: 21rpx;
+  color: #0E6A4E;
   font-weight: 500;
 }
 
 .quick-arrow-svg {
-  width: 24rpx;
-  height: 24rpx;
-  fill: #38bdf8;
+  width: 22rpx;
+  height: 22rpx;
+  fill: #0E6A4E;
 }
 
-/* ================= 内嵌导航地图样式 ================= */
+/* ============ 大纲须知 ============ */
+.card-section-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1D2129;
+  margin-bottom: 16rpx;
+}
 
+.section-paragraph {
+  font-size: 25rpx;
+  color: #5C6470;
+  line-height: 1.75;
+}
+
+.attendance-notice-box {
+  margin-top: 22rpx;
+  padding: 22rpx;
+  background-color: #FAF9F6;
+  border-radius: 14rpx;
+}
+
+.notice-title {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #A06A17;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.notice-svg {
+  width: 26rpx;
+  height: 26rpx;
+  fill: #A06A17;
+}
+
+.notice-content {
+  font-size: 22rpx;
+  color: #6B7280;
+  line-height: 1.65;
+}
+
+/* ============ 底部操作栏 ============ */
+.bottom-fix-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: 116rpx;
+  background-color: #FFFFFF;
+  border-top: 1rpx solid #ECE9E2;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom, 0px));
+  gap: 16rpx;
+  z-index: 100;
+  box-shadow: 0 -6rpx 24rpx rgba(29, 33, 41, 0.05);
+}
+
+.enroll-btn {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.enroll-btn::after {
+  border: none;
+}
+
+.enroll-btn:active {
+  opacity: 0.88;
+}
+
+.btn-primary {
+  background-color: #0E6A4E;
+}
+
+.btn-warning {
+  background-color: #A06A17;
+}
+
+.btn-success {
+  background-color: #0E6A4E;
+}
+
+.btn-secondary {
+  background-color: #FFFFFF;
+  border: 1rpx solid #E6E2DA;
+  color: #6B7280;
+  flex: 0 0 200rpx;
+}
+
+.btn-danger-outline {
+  background-color: #FFFFFF;
+  border: 1rpx solid #E6E2DA;
+  color: #6B7280;
+  flex: 0 0 200rpx;
+}
+
+.btn-warning-outline {
+  background-color: #FFFFFF;
+  border: 1rpx solid #E6E2DA;
+  color: #A06A17;
+  flex: 0 0 200rpx;
+}
+
+.btn-enrolled-disabled {
+  background-color: #E9E6DF !important;
+  border: none !important;
+  color: #A2A8B0 !important;
+  flex: 0 0 180rpx;
+}
+
+.btn-warning-disabled {
+  background-color: #F3EBDD !important;
+  border: none !important;
+  color: #A06A17 !important;
+}
+
+.btn-success-disabled {
+  background-color: #E4F0EB !important;
+  border: none !important;
+  color: #0E6A4E !important;
+}
+
+.btn-info-outline {
+  background-color: #F5F3EE !important;
+  border: 1rpx solid #E6E2DA !important;
+  color: #6B7280 !important;
+}
+
+.btn-disabled {
+  background-color: #D8D4CA;
+}
+
+/* ============ 内嵌导航地图 ============ */
 .inline-nav-map-section {
   margin-top: 18rpx;
   border-radius: 16rpx;
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1rpx solid #ECE9E2;
   animation: mapExpand 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes mapExpand {
   from { opacity: 0; max-height: 0; }
-  to { opacity: 1; max-height: 800rpx; }
-}
-
-.inline-map-wrapper {
-  position: relative;
-  width: 100%;
-  height: 420rpx;
-  background: #f1f5f9;
-}
-
-.inline-map-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-.map-loading-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: rgba(241, 245, 249, 0.9);
-  z-index: 10;
-  gap: 12rpx;
-}
-
-.map-loading-spinner {
-  width: 48rpx;
-  height: 48rpx;
-  border: 4rpx solid #e2e8f0;
-  border-top-color: #2563eb;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-.map-loading-text {
-  font-size: 24rpx;
-  color: #64748b;
-}
-
-/* 步行路线信息与导航HUD样式 */
-.inline-nav-map-section {
-  margin-top: 18rpx;
-  border-radius: 16rpx;
-  overflow: hidden;
-  border: 1px solid #bfdbfe;
-  box-shadow: 0 8rpx 24rpx rgba(37, 99, 235, 0.08);
-  animation: mapExpand 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* 导航状态 HUD 顶栏 */
-.nav-hud-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14rpx 20rpx;
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  color: #ffffff;
-}
-
-.nav-hud-status {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.nav-live-dot {
-  width: 14rpx;
-  height: 14rpx;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 10rpx #10b981;
-  animation: pulseGreenAnim 1.6s infinite ease-in-out;
-}
-
-.nav-hud-title {
-  font-size: 24rpx;
-  font-weight: 700;
-  letter-spacing: 0.5rpx;
-  color: #f8fafc;
-}
-
-.nav-hud-actions {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.nav-hud-amap-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6rpx;
-  background: rgba(37, 99, 235, 0.25);
-  border: 1px solid rgba(96, 165, 250, 0.5);
-  color: #93c5fd;
-  padding: 6rpx 14rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.nav-hud-amap-btn:active {
-  background: rgba(37, 99, 235, 0.45);
-  transform: scale(0.95);
-}
-
-.hud-amap-svg {
-  width: 20rpx;
-  height: 20rpx;
-  fill: #93c5fd;
-}
-
-.nav-hud-stop-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6rpx;
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
-  padding: 6rpx 16rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.nav-hud-stop-btn:active {
-  background: rgba(239, 68, 68, 0.4);
-  transform: scale(0.95);
-}
-
-.hud-stop-svg {
-  width: 22rpx;
-  height: 22rpx;
-  fill: #fca5a5;
+  to { opacity: 1; max-height: 900rpx; }
 }
 
 .inline-map-wrapper {
   position: relative;
   width: 100%;
   height: 440rpx;
-  background: #f1f5f9;
+  background: #F1EFE9;
 }
 
 .inline-map-canvas {
@@ -2149,7 +1936,115 @@ onUnmounted(() => {
   box-shadow: none !important;
 }
 
-/* 地图浮动工具按键 */
+.map-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 249, 246, 0.92);
+  z-index: 10;
+  gap: 12rpx;
+}
+
+.map-loading-spinner {
+  width: 46rpx;
+  height: 46rpx;
+  border: 4rpx solid #E6E2DA;
+  border-top-color: #0E6A4E;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.map-loading-text {
+  font-size: 22rpx;
+  color: #8A9099;
+}
+
+/* 导航 HUD */
+.nav-hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 20rpx;
+  background-color: #1D2129;
+  color: #F6F3EC;
+}
+
+.nav-hud-status {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.nav-live-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #4ADE9B;
+}
+
+.nav-hud-title {
+  font-size: 23rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+  color: #F6F3EC;
+}
+
+.nav-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.nav-hud-amap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  background: rgba(246, 243, 236, 0.12);
+  color: #E9E5DC;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+}
+
+.nav-hud-amap-btn:active {
+  background: rgba(246, 243, 236, 0.2);
+}
+
+.hud-amap-svg {
+  width: 20rpx;
+  height: 20rpx;
+  fill: #E9E5DC;
+}
+
+.nav-hud-stop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  background: rgba(178, 59, 51, 0.28);
+  color: #F0B9B4;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+}
+
+.nav-hud-stop-btn:active {
+  background: rgba(178, 59, 51, 0.45);
+}
+
+.hud-stop-svg {
+  width: 20rpx;
+  height: 20rpx;
+  fill: #F0B9B4;
+}
+
 .map-floating-controls {
   position: absolute;
   right: 16rpx;
@@ -2164,31 +2059,27 @@ onUnmounted(() => {
   width: 64rpx;
   height: 64rpx;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+  background: #FFFFFF;
+  box-shadow: 0 4rpx 14rpx rgba(29, 33, 41, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .map-float-btn:active {
   transform: scale(0.92);
-  background: #f1f5f9;
 }
 
 .float-btn-svg {
-  width: 32rpx;
-  height: 32rpx;
-  fill: #1e293b;
+  width: 30rpx;
+  height: 30rpx;
+  fill: #4A5058;
 }
 
-/* 导航引导卡片 */
 .nav-guidance-card {
   padding: 20rpx 24rpx;
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
+  background: #FFFFFF;
+  border-top: 1rpx solid #F1EEE7;
 }
 
 .nav-guide-top {
@@ -2196,19 +2087,20 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 14rpx;
+  gap: 16rpx;
 }
 
 .nav-guide-target {
   display: flex;
   align-items: center;
   gap: 8rpx;
-  font-size: 26rpx;
-  font-weight: 700;
-  color: #0f172a;
-  max-width: 60%;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #1D2129;
+  max-width: 55%;
   min-width: 0;
 }
-/* 省略号三件套必须落在文本子元素上，flex 容器自身不生效 */
+
 .guide-target-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2216,57 +2108,49 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.guide-target-icon {
-  font-size: 26rpx;
-}
-
 .nav-guide-stats {
   display: flex;
   align-items: center;
   gap: 8rpx;
-  font-size: 24rpx;
-  color: #2563eb;
-  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .guide-stat-mode {
-  font-size: 24rpx;
-  color: #2563eb;
-  font-weight: 700;
+  font-size: 22rpx;
+  color: #0E6A4E;
+  font-weight: 600;
 }
 
 .guide-stat-dot {
-  color: #94a3b8;
+  color: #C3C8CF;
 }
 
 .guide-stat-dist {
-  font-size: 24rpx;
-  color: #1e40af;
-  font-weight: 700;
+  font-size: 22rpx;
+  color: #4A5058;
+  font-weight: 600;
 }
 
-/* 导航路线就绪状态栏 */
 .nav-route-status-bar {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background-color: #F3F8F5;
   border-radius: 12rpx;
   padding: 14rpx 18rpx;
 }
 
 .route-ready-svg {
-  width: 28rpx;
-  height: 28rpx;
-  fill: #16a34a;
+  width: 26rpx;
+  height: 26rpx;
+  fill: #0E6A4E;
   flex-shrink: 0;
 }
 
 .route-ready-text {
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #15803d;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #0E6A4E;
   line-height: 1.4;
 }
 </style>

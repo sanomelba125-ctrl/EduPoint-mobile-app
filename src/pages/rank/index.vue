@@ -81,47 +81,48 @@ onShow(() => {
 
 <template>
   <view class="rank-page-wrap">
-    <!-- 顶部领奖台区域 -->
-    <view class="rank-top-hero">
-      <view class="rank-subtitle">
-        按历史累计获取的总积分排名 · 礼品兑换不扣减排名
-      </view>
+    <!-- 顶部说明 -->
+    <view class="rank-intro">
+      按历史累计总积分排名 · 兑换礼品不扣减排名
+    </view>
 
-      <view v-if="rankData.records.length > 0" class="podium-wrap">
-        <!-- 亚军 2（皇冠为冠军专属，这里不戴） -->
+    <!-- 前三名领奖台 -->
+    <view v-if="rankData.records.length > 0" class="podium-card">
+      <view class="podium-wrap">
+        <!-- 亚军 -->
         <view v-if="topSecond" class="podium-col col-second">
           <view class="podium-avatar-box">
             <text class="avatar-letter">{{ topSecond.name ? topSecond.name.charAt(0) : '2' }}</text>
           </view>
           <view class="podium-name">{{ topSecond.name }}</view>
-          <view class="podium-pts">{{ topSecond.totalPoints }} 积分</view>
+          <view class="podium-pts">{{ topSecond.totalPoints }}</view>
           <view class="podium-base">
             <text class="base-num">2</text>
             <text class="base-dept">{{ topSecond.college || '本校院系' }}</text>
           </view>
         </view>
 
-        <!-- 冠军 1 -->
+        <!-- 冠军 -->
         <view v-if="topFirst" class="podium-col col-first">
           <view class="podium-avatar-box">
-            <app-icon name="crown" :size="42" color="#fbbf24" class="crown-badge" />
+            <app-icon name="crown" :size="40" color="#C9A15C" class="crown-badge" stroke-width="1.8" />
             <text class="avatar-letter">{{ topFirst.name ? topFirst.name.charAt(0) : '1' }}</text>
           </view>
           <view class="podium-name">{{ topFirst.name }}</view>
-          <view class="podium-pts gold-pts">{{ topFirst.totalPoints }} 积分</view>
+          <view class="podium-pts gold-pts">{{ topFirst.totalPoints }}</view>
           <view class="podium-base">
             <text class="base-num">1</text>
             <text class="base-dept">{{ topFirst.college || '本校院系' }}</text>
           </view>
         </view>
 
-        <!-- 季军 3 -->
+        <!-- 季军 -->
         <view v-if="topThird" class="podium-col col-third">
           <view class="podium-avatar-box">
             <text class="avatar-letter">{{ topThird.name ? topThird.name.charAt(0) : '3' }}</text>
           </view>
           <view class="podium-name">{{ topThird.name }}</view>
-          <view class="podium-pts">{{ topThird.totalPoints }} 积分</view>
+          <view class="podium-pts">{{ topThird.totalPoints }}</view>
           <view class="podium-base">
             <text class="base-num">3</text>
             <text class="base-dept">{{ topThird.college || '本校院系' }}</text>
@@ -130,11 +131,11 @@ onShow(() => {
       </view>
     </view>
 
-    <!-- 4名以后列表区域 -->
+    <!-- 4 名以后列表 -->
     <view class="rank-list-sheet">
       <view class="list-header-row">
-        <text>名次 / 同学</text>
-        <text>累计总积分</text>
+        <text>名次 · 同学</text>
+        <text>累计积分</text>
       </view>
 
       <view
@@ -149,7 +150,7 @@ onShow(() => {
         <view class="rank-user-details">
           <view class="rank-user-name">
             {{ item.name }}
-            <text v-if="item.isMe" class="me-tag">（本人）</text>
+            <text v-if="item.isMe" class="me-tag">本人</text>
           </view>
           <view class="rank-user-dept">
             {{ item.college || '学工部' }}
@@ -157,23 +158,21 @@ onShow(() => {
           </view>
         </view>
         <view class="rank-points-val">
-          {{ item.totalPoints }} <text class="pts-unit-txt">积分</text>
+          {{ item.totalPoints }}<text class="pts-unit-txt">分</text>
         </view>
       </view>
 
       <view v-if="!loading && remainingRecords.length === 0 && rankData.records.length <= 3" class="no-more-txt">
-        已加载全部上榜同学
+        已展示全部上榜同学
       </view>
     </view>
 
-    <!-- 底部常驻吸底栏：展示当前登录学生全校排名与积分 (吸附在 TabBar 正上方) -->
+    <!-- 底部吸底栏：我的全校位次 -->
     <view class="my-sticky-rank" @tap="handleStickyBarClick">
-      <!-- 已登录状态展示真实全校排名与积分 -->
       <template v-if="isLoggedIn">
         <view class="sticky-left">
-          <!-- 排名胶囊徽章 -->
-          <view :class="['rank-pill', myRankInfo.rank === 1 ? 'pill-gold' : myRankInfo.rank === 2 ? 'pill-silver' : myRankInfo.rank === 3 ? 'pill-bronze' : 'pill-blue']">
-            <app-icon v-if="myRankInfo.rank === 1" name="crown" :size="24" color="#ffffff" />
+          <view :class="['rank-pill', myRankInfo.rank === 1 ? 'pill-gold' : myRankInfo.rank === 2 ? 'pill-silver' : myRankInfo.rank === 3 ? 'pill-bronze' : 'pill-brand']">
+            <app-icon v-if="myRankInfo.rank === 1" name="crown" :size="22" color="#8C5E14" />
             第 {{ myRankInfo.rank > 0 ? myRankInfo.rank : '-' }} 名
           </view>
           <view class="sticky-text-col">
@@ -183,15 +182,15 @@ onShow(() => {
             </view>
             <view class="my-sub-txt">
               <template v-if="myRankInfo.rank === 1">
-                <app-icon name="sparkles" :size="22" color="#38bdf8" />
-                <text>傲视群雄 · 稳居全校积分榜首！</text>
+                <app-icon name="sparkles" :size="20" color="#0E6A4E" />
+                <text>稳居全校积分榜首</text>
               </template>
               <template v-else-if="diffToPrev > 0 && prevName">
-                <app-icon name="flame" :size="22" color="#fb923c" />
-                <text>距上一名 {{ prevName }} 仅差 {{ diffToPrev }} 积分</text>
+                <app-icon name="flame" :size="20" color="#A06A17" />
+                <text>距 {{ prevName }} 还差 {{ diffToPrev }} 分</text>
               </template>
               <template v-else>
-                <text>参与校园活动打卡，提升积分排名</text>
+                <text>参与活动打卡，提升积分排名</text>
               </template>
             </view>
           </view>
@@ -202,21 +201,24 @@ onShow(() => {
             <text class="my-pts-num">{{ myRankInfo.totalPoints }}</text>
             <text class="my-pts-unit">积分</text>
           </view>
-          <text class="detail-arrow">明细 ›</text>
+          <text class="detail-arrow">明细</text>
+          <app-icon name="chevron-right" :size="22" color="#B4B9C0" />
         </view>
       </template>
 
-      <!-- 未登录引导状态 -->
+      <!-- 未登录引导 -->
       <template v-else>
         <view class="sticky-left unlogged-box">
-          <app-icon name="lock" :size="40" color="#94a3b8" />
+          <view class="unlogged-icon">
+            <app-icon name="lock" :size="30" color="#8A9099" />
+          </view>
           <view class="sticky-text-col">
-            <view class="my-name-txt">尚未登录学生身份</view>
-            <view class="my-sub-txt">点击前往认证登录，解锁查看全校积分位次</view>
+            <view class="my-name-txt">尚未登录学号</view>
+            <view class="my-sub-txt">登录后查看我的全校位次</view>
           </view>
         </view>
         <view class="sticky-right">
-          <view class="login-action-btn">去登录 ›</view>
+          <view class="login-action-btn">去登录</view>
         </view>
       </template>
     </view>
@@ -226,24 +228,26 @@ onShow(() => {
 <style scoped>
 .rank-page-wrap {
   min-height: 100vh;
-  background-color: #f5f6f8;
-  /* 留足常驻吸底栏（约 120rpx）和系统 TabBar（约 50px）空间，确保最末行可滚动到底部 */
-  padding-bottom: calc(140rpx + var(--window-bottom, 50px) + env(safe-area-inset-bottom, 0px));
+  background-color: #F5F3EE;
+  padding-bottom: calc(150rpx + var(--window-bottom, 50px) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
-.rank-top-hero {
-  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
-  color: #ffffff;
-  padding: 24rpx 32rpx 48rpx;
-  text-align: center;
+.rank-intro {
+  padding: 20rpx 32rpx 0;
+  font-size: 22rpx;
+  color: #8A9099;
+  letter-spacing: 0.5rpx;
 }
 
-.rank-subtitle {
-  font-size: 22rpx;
-  color: #cbd5e1;
-  margin-top: 4rpx;
-  line-height: 1.4;
+/* ============ 领奖台 ============ */
+.podium-card {
+  margin: 20rpx 32rpx 0;
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
+  padding: 52rpx 28rpx 0;
+  overflow: hidden;
 }
 
 .podium-wrap {
@@ -251,7 +255,6 @@ onShow(() => {
   justify-content: center;
   align-items: flex-end;
   gap: 20rpx;
-  margin-top: 36rpx;
 }
 
 .podium-col {
@@ -259,41 +262,41 @@ onShow(() => {
   flex-direction: column;
   align-items: center;
   flex: 1;
+  min-width: 0;
 }
 
 .podium-avatar-box {
-  width: 96rpx;
-  height: 96rpx;
+  width: 92rpx;
+  height: 92rpx;
   border-radius: 50%;
-  background: #ffffff;
-  color: #1e3a8a;
+  background-color: #F1EFE9;
+  color: #5C6470;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.25);
 }
 
 .avatar-letter {
   font-size: 32rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .col-first .podium-avatar-box {
   width: 116rpx;
   height: 116rpx;
-  border: 4rpx solid #fbbf24;
-  color: #b45309;
+  background-color: #F6EFDF;
+  color: #8C5E14;
+  box-shadow: 0 0 0 3rpx #E4D2AC;
 }
 
 .col-first .avatar-letter {
-  font-size: 38rpx;
+  font-size: 40rpx;
 }
 
-/* 冠军皇冠：仅第 1 名佩戴（皇冠是冠军专属符号，2/3 名由台阶高度与颜色区分） */
 .crown-badge {
   position: absolute;
-  top: -38rpx;
+  top: -40rpx;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -301,9 +304,9 @@ onShow(() => {
 .podium-name {
   font-size: 26rpx;
   font-weight: 600;
-  margin-top: 14rpx;
-  color: #ffffff;
-  max-width: 160rpx;
+  margin-top: 16rpx;
+  color: #1D2129;
+  max-width: 180rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -311,22 +314,22 @@ onShow(() => {
 
 .podium-pts {
   font-size: 22rpx;
-  color: #93c5fd;
+  color: #7A818B;
   margin-top: 4rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 .gold-pts {
-  color: #fbbf24;
+  color: #A06A17;
   font-weight: 700;
 }
 
 .podium-base {
   width: 100%;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 12rpx 12rpx 0 0;
-  margin-top: 16rpx;
-  /* 收紧内边距，让 min-height 重新主导高度，保住 120/96/76 的台阶层次 */
-  padding: 10rpx 8rpx;
+  background-color: #F5F2EB;
+  border-radius: 14rpx 14rpx 0 0;
+  margin-top: 18rpx;
+  padding: 12rpx 8rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -334,49 +337,39 @@ onShow(() => {
   justify-content: center;
 }
 
-/*
- * 用 min-height 而非固定 height：学院名折行时台阶可自动长高，
- * 保证信息完整不被裁切；正常单行时高度与原设计一致（120/96/76 保持阶梯感）。
- */
 .col-first .podium-base {
-  min-height: 120rpx;
-  background: rgba(251, 191, 36, 0.2);
-  border: 1rpx solid rgba(251, 191, 36, 0.4);
-  border-bottom: none;
+  min-height: 128rpx;
+  background-color: #F6EFDF;
 }
 
 .col-second .podium-base {
-  min-height: 96rpx;
+  min-height: 100rpx;
 }
 
 .col-third .podium-base {
-  min-height: 76rpx;
+  min-height: 80rpx;
 }
 
 .base-num {
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #B4B9C0;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .col-first .base-num {
   font-size: 38rpx;
-  color: #fbbf24;
+  color: #C9A15C;
 }
 
-/*
- * 学院名：占满整列宽度、居中、允许折行。
- * 原先设了 max-width: 140rpx 导致「计算机科学与技术学院」被截成「计算机科学与」，
- * 实际列宽约 225rpx 本就放得下，故去掉宽度限制，改为最多两行收口。
- */
 .base-dept {
   width: 100%;
-  margin-top: 3rpx;
+  margin-top: 4rpx;
   font-size: 18rpx;
-  color: #94a3b8;
+  color: #9AA1AB;
   text-align: center;
-  line-height: 1.25;
+  line-height: 1.3;
   word-break: break-all;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -384,72 +377,87 @@ onShow(() => {
   overflow: hidden;
 }
 
-/* 冠军台阶底色偏金，学院名同步提亮保证对比度 */
 .col-first .base-dept {
-  color: #fcd34d;
+  color: #A88A55;
 }
 
-/* 列表容器 */
+/* ============ 榜单列表 ============ */
 .rank-list-sheet {
-  background: #ffffff;
-  border-radius: 28rpx 28rpx 0 0;
-  margin-top: -20rpx;
-  padding: 24rpx 32rpx;
-  position: relative;
-  z-index: 10;
-  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.05);
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
+  margin: 20rpx 32rpx 0;
+  padding: 10rpx 24rpx 16rpx;
 }
 
 .list-header-row {
   display: flex;
   justify-content: space-between;
-  font-size: 22rpx;
-  color: #94a3b8;
-  padding: 8rpx 12rpx 16rpx;
-  border-bottom: 1rpx solid #f1f5f9;
+  font-size: 21rpx;
+  color: #A2A8B0;
+  padding: 18rpx 12rpx 14rpx;
+  border-bottom: 1rpx solid #F1EEE7;
+  letter-spacing: 0.5rpx;
 }
 
 .rank-row-item {
   display: flex;
   align-items: center;
-  padding: 24rpx 12rpx;
-  border-bottom: 1rpx solid #f8fafc;
-  transition: background-color 0.2s ease;
+  padding: 22rpx 12rpx;
+  border-bottom: 1rpx solid #F5F2EB;
+  position: relative;
+}
+
+.rank-row-item:last-of-type {
+  border-bottom: none;
 }
 
 .is-me-highlight {
-  background-color: #f0fdf4;
-  border-radius: 16rpx;
+  background-color: #F3F8F5;
+  border-radius: 14rpx;
   border-bottom: 1rpx solid transparent;
+  margin: 4rpx 0;
+}
+
+.is-me-highlight::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20rpx;
+  bottom: 20rpx;
+  width: 6rpx;
+  border-radius: 3rpx;
+  background-color: #0E6A4E;
 }
 
 .rank-num-badge {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #64748b;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #9AA1AB;
   width: 52rpx;
   text-align: center;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .rank-user-avatar {
-  width: 72rpx;
-  height: 72rpx;
+  width: 68rpx;
+  height: 68rpx;
   border-radius: 50%;
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 26rpx;
+  background-color: #F1EFE9;
+  color: #5C6470;
+  font-size: 25rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-left: 12rpx;
+  margin-left: 10rpx;
   flex-shrink: 0;
 }
 
 .avatar-me {
-  background: #2563eb;
-  color: #ffffff;
+  background-color: #DFEDE7;
+  color: #0E6A4E;
 }
 
 .rank-user-details {
@@ -459,73 +467,69 @@ onShow(() => {
 }
 
 .rank-user-name {
-  font-size: 28rpx;
+  font-size: 27rpx;
   font-weight: 600;
-  color: #1e293b;
+  color: #1D2129;
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
 }
 
 .me-tag {
-  font-size: 20rpx;
-  color: #10b981;
-  font-weight: normal;
+  font-size: 18rpx;
+  color: #0E6A4E;
+  background-color: #E4F0EB;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
 }
 
 .rank-user-dept {
-  font-size: 22rpx;
-  color: #94a3b8;
+  font-size: 21rpx;
+  color: #9AA1AB;
   margin-top: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rank-points-val {
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 700;
-  color: #0f172a;
+  color: #1D2129;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .pts-unit-txt {
-  font-size: 22rpx;
-  color: #64748b;
-  font-weight: normal;
+  font-size: 20rpx;
+  color: #9AA1AB;
+  font-weight: 400;
   margin-left: 4rpx;
 }
 
 .no-more-txt {
   text-align: center;
-  padding: 40rpx 0;
-  font-size: 22rpx;
-  color: #cbd5e1;
+  padding: 36rpx 0;
+  font-size: 21rpx;
+  color: #B4B9C0;
 }
 
-/* =======================================================
-   底部常驻吸底栏 (固定吸附在 uni-tabbar 正上方)
-   ======================================================= */
+/* ============ 我的位次吸底栏 ============ */
 .my-sticky-rank {
   position: fixed;
   left: 0;
   right: 0;
-  /* 核心：吸附在 uni-app 原生/自定义 TabBar 之上 */
   bottom: var(--window-bottom, 50px);
   z-index: 99;
   box-sizing: border-box;
-  padding: 16rpx 28rpx;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.98) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  color: #ffffff;
+  padding: 18rpx 32rpx;
+  background-color: #FFFFFF;
+  border-top: 1rpx solid #ECE9E2;
+  box-shadow: 0 -8rpx 24rpx rgba(29, 33, 41, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 2rpx solid rgba(251, 191, 36, 0.35);
-  box-shadow: 0 -8rpx 30rpx rgba(0, 0, 0, 0.35);
-  transition: all 0.25s ease;
-}
-
-.my-sticky-rank:active {
-  background: rgba(30, 41, 59, 0.98);
 }
 
 .sticky-left {
@@ -540,38 +544,48 @@ onShow(() => {
   gap: 14rpx;
 }
 
+.unlogged-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background-color: #F1EFE9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
 .rank-pill {
-  font-size: 22rpx;
-  font-weight: 700;
-  padding: 6rpx 18rpx;
-  border-radius: 24rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  padding: 6rpx 16rpx;
+  border-radius: 10rpx;
   white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 4rpx;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .pill-gold {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(245, 158, 11, 0.4);
+  background-color: #F6EFDF;
+  color: #8C5E14;
 }
 
 .pill-silver {
-  background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
-  color: #ffffff;
+  background-color: #F0F1F2;
+  color: #5C6470;
 }
 
 .pill-bronze {
-  background: linear-gradient(135deg, #b45309 0%, #78350f 100%);
-  color: #ffffff;
+  background-color: #F4EAE1;
+  color: #8C5A35;
 }
 
-.pill-blue {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: #ffffff;
+.pill-brand {
+  background-color: #E4F0EB;
+  color: #0E6A4E;
 }
 
 .sticky-text-col {
@@ -588,20 +602,20 @@ onShow(() => {
 
 .my-name-txt {
   font-size: 26rpx;
-  font-weight: 700;
-  color: #f8fafc;
+  font-weight: 600;
+  color: #1D2129;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .me-tag-pill {
-  font-size: 18rpx;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1rpx solid rgba(56, 189, 248, 0.4);
-  padding: 0rpx 10rpx;
-  border-radius: 12rpx;
+  font-size: 17rpx;
+  color: #0E6A4E;
+  background-color: #E4F0EB;
+  padding: 1rpx 8rpx;
+  border-radius: 6rpx;
+  flex-shrink: 0;
 }
 
 .my-sub-txt {
@@ -609,12 +623,11 @@ onShow(() => {
   align-items: center;
   gap: 6rpx;
   font-size: 20rpx;
-  color: #94a3b8;
+  color: #9AA1AB;
   margin-top: 4rpx;
   overflow: hidden;
 }
 
-/* 文案过长时省略号收尾，图标保持完整不被压缩 */
 .my-sub-txt text {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -623,9 +636,9 @@ onShow(() => {
 
 .sticky-right {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  margin-left: 20rpx;
+  align-items: center;
+  gap: 6rpx;
+  margin-left: 16rpx;
   flex-shrink: 0;
 }
 
@@ -636,30 +649,30 @@ onShow(() => {
 }
 
 .my-pts-num {
-  font-size: 34rpx;
-  font-weight: 800;
-  color: #fbbf24;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1D2129;
   letter-spacing: -0.5rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 .my-pts-unit {
-  font-size: 20rpx;
-  color: #cbd5e1;
+  font-size: 19rpx;
+  color: #9AA1AB;
 }
 
 .detail-arrow {
-  font-size: 20rpx;
-  color: #64748b;
-  margin-top: 2rpx;
+  font-size: 21rpx;
+  color: #B4B9C0;
+  margin-left: 4rpx;
 }
 
 .login-action-btn {
-  font-size: 22rpx;
+  font-size: 23rpx;
   font-weight: 600;
-  color: #ffffff;
-  background: #2563eb;
-  padding: 10rpx 22rpx;
-  border-radius: 20rpx;
-  box-shadow: 0 4rpx 12rpx rgba(37, 99, 235, 0.35);
+  color: #FFFFFF;
+  background-color: #0E6A4E;
+  padding: 12rpx 26rpx;
+  border-radius: 12rpx;
 }
 </style>

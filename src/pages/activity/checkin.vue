@@ -474,7 +474,7 @@ onLoad(async (query: any) => {
           <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
         </svg>
       </view>
-      <text class="checkin-title">现场扫码考勤打卡</text>
+      <text class="checkin-title">扫码打卡</text>
       <view class="checkin-tool-btn" @click="toggleFlashlight">
         <svg class="header-svg" viewBox="0 0 24 24">
           <path d="M7,2H17A1,1 0 0,1 18,3V6C18,7.36 17.14,8.5 16,9.2V11H17A1,1 0 0,1 18,12V21A1,1 0 0,1 17,22H7A1,1 0 0,1 6,21V12A1,1 0 0,1 7,11H8V9.2C6.86,8.5 6,7.36 6,6V3A1,1 0 0,1 7,2M12,13A1.5,1.5 0 0,0 10.5,14.5A1.5,1.5 0 0,0 12,16A1.5,1.5 0 0,0 13.5,14.5A1.5,1.5 0 0,0 12,13M8,4V6H16V4H8Z"/>
@@ -537,7 +537,8 @@ onLoad(async (query: any) => {
         </view>
 
         <!-- 考勤范围与高德测距判定 -->
-        <view v-if="!activity.locationCheckEnabled" class="amap-status-strip">
+        <view v-if="!activity" class="amap-status-strip"><text class="status-warn">正在同步活动定位配置...</text></view>
+        <view v-else-if="!activity.locationCheckEnabled" class="amap-status-strip">
           <text class="status-ok">本活动不校验现场定位，扫码即可完成出勤登记</text>
         </view>
         <view v-else-if="distanceToCenter !== null" class="amap-status-strip">
@@ -614,8 +615,8 @@ onLoad(async (query: any) => {
 <style scoped>
 .checkin-container {
   min-height: 100vh;
-  background-color: #0f172a;
-  color: #ffffff;
+  background-color: #0E1411;
+  color: #F6F3EC;
   display: flex;
   flex-direction: column;
 }
@@ -626,8 +627,8 @@ onLoad(async (query: any) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: rgba(15, 23, 42, 0.95);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(14, 20, 17, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .checkin-back-btn,
@@ -635,7 +636,7 @@ onLoad(async (query: any) => {
   width: 64rpx;
   height: 64rpx;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.09);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -644,58 +645,60 @@ onLoad(async (query: any) => {
 
 .checkin-back-btn:active,
 .checkin-tool-btn:active {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .header-svg {
-  width: 32rpx;
-  height: 32rpx;
-  fill: #ffffff;
+  width: 30rpx;
+  height: 30rpx;
+  fill: #F6F3EC;
 }
 
 .checkin-title {
   font-size: 30rpx;
   font-weight: 600;
-  letter-spacing: 0.5rpx;
+  letter-spacing: 1rpx;
 }
 
 .act-focus-strip {
-  background-color: rgba(30, 58, 138, 0.6);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 14rpx 28rpx;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 16rpx 28rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 20rpx;
 }
 
 .focus-title {
-  font-size: 24rpx;
-  color: #93c5fd;
+  font-size: 23rpx;
+  color: rgba(246, 243, 236, 0.65);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 500rpx;
 }
 
 .focus-pts {
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 700;
-  color: #fcd34d;
+  color: #E5C07B;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 扫描主体区域 */
+/* 扫描区 */
 .scanner-body {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 32rpx 32rpx 48rpx;
+  padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
 
 .scan-guidelines {
-  margin-top: 24rpx;
+  margin-top: 26rpx;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -704,31 +707,30 @@ onLoad(async (query: any) => {
 }
 
 .guide-line1 {
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #e2e8f0;
+  font-size: 23rpx;
+  font-weight: 500;
+  color: rgba(246, 243, 236, 0.9);
 }
 
 .guide-line2 {
-  font-size: 20rpx;
-  color: #94a3b8;
-  line-height: 1.4;
+  font-size: 19rpx;
+  color: rgba(246, 243, 236, 0.42);
+  line-height: 1.5;
 }
 
-/* 高德与 GPS 硬件考勤卡片 */
+/* 定位考勤卡片 */
 .amap-badge-card {
   width: 100%;
-  margin-top: 28rpx;
-  background: rgba(30, 41, 59, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16rpx;
-  padding: 20rpx 24rpx;
-  box-sizing: border-box;
+  margin-top: 30rpx;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18rpx;
+  padding: 22rpx 24rpx;
 }
 
 .amap-badge-card.amap-warning {
-  border-color: rgba(248, 113, 113, 0.4);
-  background: rgba(45, 25, 35, 0.7);
+  border-color: rgba(226, 138, 107, 0.35);
+  background: rgba(178, 59, 51, 0.1);
 }
 
 .amap-top-row {
@@ -745,36 +747,34 @@ onLoad(async (query: any) => {
 }
 
 .amap-logo-svg {
-  width: 28rpx;
-  height: 28rpx;
-  fill: #38bdf8;
+  width: 26rpx;
+  height: 26rpx;
+  fill: #7FBFA3;
 }
 
 .amap-brand-title {
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #F1EEE6;
 }
 
 .amap-tag-pill {
-  font-size: 18rpx;
+  font-size: 17rpx;
   padding: 2rpx 10rpx;
   border-radius: 6rpx;
-  background-color: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  font-weight: 600;
+  background-color: rgba(127, 191, 163, 0.14);
+  color: #7FBFA3;
+  font-weight: 500;
 }
 
 .amap-tag-pill.amap-tag-mock {
-  background-color: rgba(245, 158, 11, 0.2);
-  color: #fbbf24;
-  border: 1px dashed rgba(251, 191, 36, 0.6);
+  background-color: rgba(229, 192, 123, 0.14);
+  color: #E5C07B;
 }
 
 .amap-tag-pill.amap-tag-city {
-  background-color: rgba(239, 68, 68, 0.18);
-  color: #f87171;
-  border: 1px dashed rgba(248, 113, 113, 0.6);
+  background-color: rgba(226, 138, 107, 0.14);
+  color: #E28A6B;
 }
 
 .amap-mode-tabs {
@@ -783,18 +783,18 @@ onLoad(async (query: any) => {
 }
 
 .mode-tab-btn {
-  font-size: 20rpx;
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
+  font-size: 19rpx;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
   background-color: rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: rgba(246, 243, 236, 0.55);
   transition: all 0.15s;
 }
 
 .mode-tab-btn.active {
-  background-color: #0284c7;
-  color: #ffffff;
-  font-weight: 600;
+  background-color: #0E6A4E;
+  color: #F6F3EC;
+  font-weight: 500;
 }
 
 .mode-tab-btn:active {
@@ -805,52 +805,52 @@ onLoad(async (query: any) => {
   display: flex;
   align-items: flex-start;
   gap: 8rpx;
-  padding: 10rpx 0;
+  padding: 12rpx 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  margin-bottom: 10rpx;
+  margin-bottom: 12rpx;
 }
 
 .amap-pin-svg {
-  width: 24rpx;
-  height: 24rpx;
-  fill: #94a3b8;
+  width: 22rpx;
+  height: 22rpx;
+  fill: rgba(246, 243, 236, 0.4);
   margin-top: 4rpx;
   flex-shrink: 0;
 }
 
 .amap-addr-text {
-  font-size: 22rpx;
-  color: #cbd5e1;
-  line-height: 1.4;
+  font-size: 21rpx;
+  color: rgba(246, 243, 236, 0.72);
+  line-height: 1.5;
   word-break: break-all;
   flex: 1;
 }
 
 .amap-status-strip {
-  font-size: 22rpx;
-  line-height: 1.4;
+  font-size: 21rpx;
+  line-height: 1.5;
   margin-top: 4rpx;
 }
 
 .status-ok {
-  color: #10b981;
+  color: #6FCF9F;
   font-weight: 500;
 }
 
 .status-warn {
-  color: #f87171;
+  color: #E28A6B;
   font-weight: 500;
 }
 
-/* 考勤成功弹窗 */
+/* 成功弹窗 */
 .success-modal-mask {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.75);
+  background-color: rgba(0, 0, 0, 0.72);
   z-index: 500;
   display: flex;
   align-items: center;
@@ -859,23 +859,20 @@ onLoad(async (query: any) => {
 }
 
 .success-modal-content {
-  background-color: #ffffff;
-  border-radius: 16rpx;
+  background-color: #FFFFFF;
+  border-radius: 28rpx;
   width: 100%;
   max-width: 600rpx;
-  padding: 40rpx 32rpx 36rpx;
+  padding: 44rpx 32rpx 36rpx;
   text-align: center;
-  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.25);
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .success-icon-badge {
-  width: 96rpx;
-  height: 96rpx;
+  width: 104rpx;
+  height: 104rpx;
   border-radius: 50%;
-  background-color: #ecfdf5;
-  border: 3rpx solid #b3e19d;
-  color: #10b981;
+  background-color: #E4F0EB;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -883,74 +880,76 @@ onLoad(async (query: any) => {
 }
 
 .check-svg {
-  width: 52rpx;
-  height: 52rpx;
-  fill: #10b981;
+  width: 48rpx;
+  height: 48rpx;
+  fill: #0E6A4E;
 }
 
 .success-title {
-  font-size: 34rpx;
+  font-size: 36rpx;
   font-weight: 700;
-  color: #1e293b;
+  color: #1D2129;
   margin-bottom: 12rpx;
 }
 
 .success-sub {
-  font-size: 24rpx;
-  color: #475569;
-  margin-bottom: 32rpx;
-  line-height: 1.4;
+  font-size: 23rpx;
+  color: #8A9099;
+  margin-bottom: 30rpx;
+  line-height: 1.5;
 }
 
 .points-grant-box {
-  background: linear-gradient(135deg, #eff6ff, #ecfdf5);
-  border: 1px solid #d9ecff;
-  border-radius: 12rpx;
-  padding: 24rpx;
+  background-color: #FAF9F6;
+  border-radius: 18rpx;
+  padding: 26rpx;
   margin-bottom: 24rpx;
 }
 
 .points-grant-title {
-  font-size: 22rpx;
-  color: #64748b;
-  margin-bottom: 8rpx;
+  font-size: 21rpx;
+  color: #8A9099;
+  margin-bottom: 10rpx;
 }
 
 .points-grant-val {
-  font-size: 52rpx;
-  font-weight: 800;
-  color: #2563eb;
-  line-height: 1.2;
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #A06A17;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1rpx;
 }
 
 .pts-unit {
-  font-size: 24rpx;
-  font-weight: 600;
-  margin-left: 6rpx;
+  font-size: 22rpx;
+  font-weight: 400;
+  color: #9AA1AB;
+  margin-left: 8rpx;
 }
 
 .points-grant-sub {
-  font-size: 20rpx;
-  color: #64748b;
-  margin-top: 8rpx;
+  font-size: 19rpx;
+  color: #A2A8B0;
+  margin-top: 10rpx;
+  line-height: 1.5;
 }
 
 .cert-grant-notice {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  background-color: #fffbeb;
-  border: 1px solid #faecd8;
-  border-radius: 10rpx;
-  padding: 16rpx 20rpx;
+  background-color: #F8F1E3;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
   margin-bottom: 28rpx;
   text-align: left;
 }
 
 .cert-svg {
-  width: 36rpx;
-  height: 36rpx;
-  fill: #f59e0b;
+  width: 34rpx;
+  height: 34rpx;
+  fill: #A06A17;
   flex-shrink: 0;
 }
 
@@ -960,14 +959,14 @@ onLoad(async (query: any) => {
 
 .cert-strong {
   font-size: 22rpx;
-  font-weight: 700;
-  color: #f59e0b;
+  font-weight: 600;
+  color: #A06A17;
 }
 
 .cert-desc {
-  font-size: 20rpx;
-  color: #64748b;
-  line-height: 1.3;
+  font-size: 19rpx;
+  color: #8A7A5E;
+  line-height: 1.4;
   margin-top: 2rpx;
 }
 
@@ -979,30 +978,35 @@ onLoad(async (query: any) => {
 
 .modal-btn {
   width: 100%;
-  height: 80rpx;
-  line-height: 80rpx;
-  border-radius: 8rpx;
-  font-size: 28rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 16rpx;
+  font-size: 27rpx;
   font-weight: 600;
+  border: none;
+  margin: 0;
+}
+
+.modal-btn::after {
   border: none;
 }
 
 .btn-primary {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
 }
 
 .btn-primary:active {
-  background-color: #60a5fa;
+  background-color: #0B563F;
 }
 
 .btn-default {
-  background-color: #f4f4f5;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  background-color: #F5F3EE;
+  color: #4A5058;
+  font-weight: 500;
 }
 
 .btn-default:active {
-  background-color: #e9e9eb;
+  background-color: #EFECE4;
 }
 </style>

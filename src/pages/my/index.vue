@@ -307,58 +307,60 @@ const navTo = (url: string) => {
 
 <template>
   <view class="my-page">
-    <!-- 顶部学生主卡片 (深蓝旗舰渐变) -->
-    <view class="my-hero-card" @click="handleUserCardClick">
-      <view class="user-profile-row">
-        <!-- 头像区 -->
-        <view class="profile-avatar-box">
-          <image
-            v-if="userInfo.avatar"
-            class="avatar-img"
-            :src="resolveImageUrl(userInfo.avatar)"
-            mode="aspectFill"
-          />
-          <!-- 游客态用线性人像图标，避免与已登录用户的首字徽章混淆 -->
-          <app-icon v-else-if="!userStore.isLoggedIn" name="graduate" :size="52" color="#1e3a8a" />
-          <view v-else class="profile-avatar-letter">
-            {{ avatarChar }}
-          </view>
+    <!-- 学生信息区 -->
+    <view class="profile-card" @click="handleUserCardClick">
+      <view class="profile-avatar-box">
+        <image
+          v-if="userInfo.avatar"
+          class="avatar-img"
+          :src="resolveImageUrl(userInfo.avatar)"
+          mode="aspectFill"
+        />
+        <app-icon v-else-if="!userStore.isLoggedIn" name="graduate" :size="48" color="#0E6A4E" stroke-width="1.6" />
+        <view v-else class="profile-avatar-letter">
+          {{ avatarChar }}
         </view>
+      </view>
 
-        <!-- 学籍信息区 -->
-        <view class="user-meta-box">
-          <view class="name-line">
-            <text class="user-name">{{ userStore.isLoggedIn ? userInfo.name : '点击登录 / 认证学籍' }}</text>
-            <text v-if="userStore.isLoggedIn" class="badge-certified">学籍已认证</text>
-          </view>
-          <view class="user-sub-line">
-            {{ userInfo.studentNo ? `学号：${userInfo.studentNo}` : '登录后查看学籍与积分' }}
-            <text v-if="userInfo.college"> · {{ userInfo.college }}</text>
-          </view>
-          <view v-if="userInfo.className || userInfo.major" class="user-class-line">
-            {{ userInfo.major || '' }} {{ userInfo.className || '' }}
-          </view>
+      <view class="user-meta-box">
+        <view class="name-line">
+          <text class="user-name">{{ userStore.isLoggedIn ? userInfo.name : '点击登录 / 认证学号' }}</text>
+          <text v-if="userStore.isLoggedIn" class="badge-certified">已认证</text>
         </view>
+        <view class="user-sub-line">
+          {{ userInfo.studentNo ? `学号 ${userInfo.studentNo}` : '登录后查看学号与积分' }}
+          <text v-if="userInfo.college"> · {{ userInfo.college }}</text>
+        </view>
+        <view v-if="userInfo.className || userInfo.major" class="user-class-line">
+          {{ userInfo.major || '' }} {{ userInfo.className || '' }}
+        </view>
+      </view>
 
-        <!-- 编辑资料按钮 -->
-        <view v-if="userStore.isLoggedIn" class="edit-profile-btn" @click.stop="openEditModal">
-          <text>编辑资料</text>
-        </view>
+      <view v-if="userStore.isLoggedIn" class="edit-profile-btn" @click.stop="openEditModal">
+        <text>编辑</text>
       </view>
     </view>
 
-    <!-- 双积分浮动卡片（未登录时改为登录引导，避免展示无意义的 0 值误导用户） -->
+    <!-- 积分看板 -->
     <view class="dual-points-card" v-if="userStore.isLoggedIn">
       <view class="point-box cur" @click="navTo('/pages/my/points')">
         <text class="point-box-title">可用积分</text>
         <text class="point-box-val">{{ userInfo.currentPoints }}</text>
-        <text class="point-box-sub">用于礼品兑换抵扣 &gt;</text>
+        <view class="point-box-sub">
+          <text>去兑换</text>
+          <app-icon name="chevron-right" :size="20" color="#9AA1AB" />
+        </view>
       </view>
+
+      <view class="points-divider" />
 
       <view class="point-box tot" @click="navTo('/pages/rank/index')">
         <text class="point-box-title">累计总积分</text>
         <text class="point-box-val">{{ userInfo.totalPoints }}</text>
-        <text class="point-box-sub">全校积分光荣榜 &gt;</text>
+        <view class="point-box-sub">
+          <text>全校排名</text>
+          <app-icon name="chevron-right" :size="20" color="#9AA1AB" />
+        </view>
       </view>
     </view>
 
@@ -367,134 +369,139 @@ const navTo = (url: string) => {
         <text class="lg-title">登录后查看积分与排名</text>
         <text class="lg-sub">使用学号与统一认证密码登录</text>
       </view>
-      <text class="lg-action">立即登录 &gt;</text>
+      <view class="lg-action">立即登录</view>
     </view>
 
-    <!-- 四宫格入口金刚区 -->
+    <!-- 常用功能 -->
     <view class="grid-action-menu">
       <view class="grid-slot" @click="navTo('/pages/activity/records')">
-        <view class="grid-icon-round icon-activity">
-          <app-icon name="calendar" :size="44" />
+        <view class="grid-icon-round">
+          <app-icon name="calendar" :size="40" color="#4A5058" />
         </view>
         <text class="slot-text">我的活动</text>
       </view>
 
       <view class="grid-slot" @click="navTo('/pages/my/orders')">
-        <view class="grid-icon-round icon-orders">
-          <app-icon name="package" :size="44" />
+        <view class="grid-icon-round">
+          <app-icon name="package" :size="40" color="#4A5058" />
           <view v-if="pendingOrdersCount > 0" class="badge-dot">{{ pendingOrdersCount }}</view>
         </view>
         <text class="slot-text">兑换订单</text>
       </view>
 
       <view class="grid-slot" @click="navTo('/pages/my/points')">
-        <view class="grid-icon-round icon-points">
-          <app-icon name="coins" :size="44" />
+        <view class="grid-icon-round">
+          <app-icon name="coins" :size="40" color="#4A5058" />
         </view>
         <text class="slot-text">积分流水</text>
       </view>
 
       <view class="grid-slot" @click="openEditModal">
-        <view class="grid-icon-round icon-profile">
-          <app-icon name="user" :size="44" />
+        <view class="grid-icon-round">
+          <app-icon name="user" :size="40" color="#4A5058" />
         </view>
         <text class="slot-text">资料设置</text>
       </view>
     </view>
 
-    <!-- 功能列表项 -->
+    <!-- 功能列表 -->
     <view class="cell-menu-list">
       <view class="cell-menu-item" @click="openEditModal">
         <view class="cell-left-part">
-          <app-icon name="file-text" :size="38" />
+          <app-icon name="file-text" :size="36" color="#8A9099" />
           <text class="cell-title">学籍档案与联系电话</text>
         </view>
         <view class="cell-right-part">
-          <text class="cell-sub-text">{{ userInfo.phone || '去完善电话' }}</text>
-          <text class="cell-arrow">&gt;</text>
+          <text class="cell-sub-text">{{ userInfo.phone || '待完善' }}</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
 
       <view class="cell-menu-item" @click="navTo('/pages/my/orders')">
         <view class="cell-left-part">
-          <app-icon name="qrcode" :size="38" />
-          <text class="cell-title">现场提货核销凭证</text>
+          <app-icon name="qrcode" :size="36" color="#8A9099" />
+          <text class="cell-title">提货核销凭证</text>
         </view>
         <view class="cell-right-part">
-          <text v-if="pendingOrdersCount > 0" class="cell-sub-warning">{{ pendingOrdersCount }} 件待提货 &gt;</text>
-          <text v-else class="cell-sub-text">暂无待提货 &gt;</text>
+          <text v-if="pendingOrdersCount > 0" class="cell-sub-warning">{{ pendingOrdersCount }} 件待提货</text>
+          <text v-else class="cell-sub-text">暂无待提货</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
 
       <view class="cell-menu-item" @click="navTo('/pages/notice/index')">
         <view class="cell-left-part">
-          <app-icon name="bell" :size="38" />
-          <text class="cell-title">消息通知中心</text>
+          <app-icon name="bell" :size="36" color="#8A9099" />
+          <text class="cell-title">通知中心</text>
         </view>
         <view class="cell-right-part">
-          <text v-if="unreadNoticeCount > 0" class="cell-sub-warning">{{ unreadNoticeCount }} 条新通知 &gt;</text>
-          <text v-else class="cell-sub-text">查看通知 &gt;</text>
+          <text v-if="unreadNoticeCount > 0" class="cell-sub-warning">{{ unreadNoticeCount }} 条未读</text>
+          <text v-else class="cell-sub-text">暂无未读</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
 
       <view class="cell-menu-item" @click="navTo('/pages/certificate/index')">
         <view class="cell-left-part">
-          <app-icon name="certificate" :size="38" />
-          <text class="cell-title">我的电子荣誉证书</text>
+          <app-icon name="certificate" :size="36" color="#8A9099" />
+          <text class="cell-title">我的电子证书</text>
         </view>
         <view class="cell-right-part">
-          <text class="cell-sub-text">结营认证凭证 &gt;</text>
+          <text class="cell-sub-text">结项认证</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
 
       <view class="cell-menu-item" @click="navTo('/pages/rank/index')">
         <view class="cell-left-part">
-          <app-icon name="trophy" :size="38" />
-          <text class="cell-title">全校积分荣誉排行榜</text>
+          <app-icon name="trophy" :size="36" color="#8A9099" />
+          <text class="cell-title">全校积分排行榜</text>
         </view>
         <view class="cell-right-part">
-          <text class="cell-sub-text">查看排名 &gt;</text>
+          <text class="cell-sub-text">查看排名</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
 
       <view class="cell-menu-item" @click="navTo('/pages/ai-chat/index')">
         <view class="cell-left-part">
-          <app-icon name="bot" :size="38" />
-          <text class="cell-title">AI 智能客服小智</text>
+          <app-icon name="bot" :size="36" color="#8A9099" />
+          <text class="cell-title">AI 智能助手</text>
         </view>
         <view class="cell-right-part">
-          <text class="cell-sub-ai">在线问答 &gt;</text>
+          <text class="cell-sub-ai">在线问答</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
 
       <view class="cell-menu-item" @click="openPasswordModal">
         <view class="cell-left-part">
-          <app-icon name="lock" :size="38" />
+          <app-icon name="lock" :size="36" color="#8A9099" />
           <text class="cell-title">修改登录密码</text>
         </view>
         <view class="cell-right-part">
-          <text class="cell-sub-warning">去修改 &gt;</text>
+          <app-icon name="chevron-right" :size="24" color="#C3C8CF" />
         </view>
       </view>
     </view>
 
-    <!-- 退出登录按钮 -->
+    <!-- 退出登录 -->
     <view v-if="userStore.isLoggedIn" class="logout-wrap">
-      <button class="logout-btn" @click="handleLogout">退出当前学籍账号</button>
+      <button class="logout-btn" @click="handleLogout">退出当前账号</button>
     </view>
 
-    <!-- 编辑个人资料模态弹窗 -->
+    <!-- 编辑资料弹窗 -->
     <view v-if="showEditModal" class="modal-backdrop" @click="closeEditModal">
       <view class="modal-card" @click.stop>
         <view class="modal-header">
-          <text class="modal-title">完善个人资料与学籍档案</text>
-          <text class="modal-close" @click="closeEditModal">×</text>
+          <text class="modal-title">个人资料</text>
+          <text class="modal-close-x" @click="closeEditModal">×</text>
         </view>
 
         <view class="modal-body">
           <!-- 只读学籍信息 -->
           <view class="form-item readonly">
-            <text class="form-label">学号 (唯一认证)</text>
+            <text class="form-label">学号（唯一认证）</text>
             <view class="form-val-readonly">{{ userInfo.studentNo }}</view>
           </view>
           <view class="form-item readonly">
@@ -504,10 +511,9 @@ const navTo = (url: string) => {
             </view>
           </view>
 
-          <!-- 可编辑信息 -->
-          <!-- 头像上传 -->
+          <!-- 头像 -->
           <view class="form-item">
-            <text class="form-label">个人头像</text>
+            <text class="form-label">头像</text>
             <view class="avatar-upload-row">
               <view class="avatar-preview" @click="handleChooseAvatar">
                 <image
@@ -524,10 +530,10 @@ const navTo = (url: string) => {
                   :class="{ 'is-busy': uploadingAvatar }"
                   @click="handleChooseAvatar"
                 >
-                  <app-icon name="camera" :size="28" />
+                  <app-icon name="camera" :size="26" color="#0E6A4E" />
                   <text>{{ uploadingAvatar ? '上传中...' : formAvatar ? '更换照片' : '选择照片' }}</text>
                 </view>
-                <text class="avatar-upload-tip">支持 jpg / png / webp，单张不超过 5MB</text>
+                <text class="avatar-upload-tip">jpg / png / webp，不超过 5MB</text>
               </view>
             </view>
           </view>
@@ -538,17 +544,19 @@ const navTo = (url: string) => {
               class="form-input"
               v-model="formName"
               placeholder="请输入姓名或昵称"
+              placeholder-class="input-placeholder"
               maxlength="20"
             />
           </view>
 
           <view class="form-item">
-            <text class="form-label">联系电话 (用于提货与通知) <text class="required">*</text></text>
+            <text class="form-label">联系电话 <text class="required">*</text></text>
             <input
               class="form-input"
               v-model="formPhone"
               type="number"
-              placeholder="请输入11位手机号"
+              placeholder="用于提货与通知"
+              placeholder-class="input-placeholder"
               maxlength="11"
             />
           </view>
@@ -560,13 +568,13 @@ const navTo = (url: string) => {
                 :class="['radio-pill', formGender === 1 ? 'active' : '']"
                 @click="formGender = 1"
               >
-                男生
+                男
               </view>
               <view
                 :class="['radio-pill', formGender === 2 ? 'active' : '']"
                 @click="formGender = 2"
               >
-                女生
+                女
               </view>
             </view>
           </view>
@@ -580,24 +588,24 @@ const navTo = (url: string) => {
             :disabled="savingProfile"
             @click="handleSaveProfile"
           >
-            保存修改
+            保存
           </button>
         </view>
       </view>
     </view>
 
-    <!-- 修改登录密码模态弹窗 -->
+    <!-- 修改密码弹窗 -->
     <view v-if="showPasswordModal" class="modal-backdrop" @click="closePasswordModal">
       <view class="modal-card" @click.stop>
         <view class="modal-header">
-          <text class="modal-title">修改登录密码</text>
-          <text class="modal-close" @click="closePasswordModal">×</text>
+          <text class="modal-title">修改密码</text>
+          <text class="modal-close-x" @click="closePasswordModal">×</text>
         </view>
 
         <view class="modal-body">
           <view class="account-hint-pill">
-            <text class="hint-label">当前学籍账号：</text>
-            <text class="hint-val">{{ userInfo.name || '学生' }} ({{ userInfo.studentNo || '未登录' }})</text>
+            <text class="hint-label">当前账号</text>
+            <text class="hint-val">{{ userInfo.name || '学生' }} · {{ userInfo.studentNo || '未登录' }}</text>
           </view>
 
           <view class="form-item">
@@ -606,7 +614,8 @@ const navTo = (url: string) => {
               class="form-input"
               v-model="oldPassword"
               password
-              placeholder="请输入当前登录密码"
+              placeholder="当前登录密码"
+              placeholder-class="input-placeholder"
               maxlength="32"
             />
           </view>
@@ -617,7 +626,8 @@ const navTo = (url: string) => {
               class="form-input"
               v-model="newPassword"
               password
-              placeholder="请输入 6 位及以上新密码"
+              placeholder="至少 6 位"
+              placeholder-class="input-placeholder"
               maxlength="32"
             />
           </view>
@@ -628,7 +638,8 @@ const navTo = (url: string) => {
               class="form-input"
               v-model="confirmPassword"
               password
-              placeholder="请再次输入新密码"
+              placeholder="再次输入新密码"
+              placeholder-class="input-placeholder"
               maxlength="32"
             />
           </view>
@@ -653,22 +664,20 @@ const navTo = (url: string) => {
 <style scoped>
 .my-page {
   min-height: 100vh;
-  background-color: #f8fafc;
+  background-color: #F5F3EE;
   padding-bottom: 80rpx;
 }
 
-/* 顶部学生卡片 (深蓝旗舰渐变) */
-.my-hero-card {
-  background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
-  color: #ffffff;
-  padding: 40rpx 32rpx 70rpx 32rpx;
-  position: relative;
-}
-
-.user-profile-row {
+/* ============ 学生信息 ============ */
+.profile-card {
   display: flex;
   align-items: center;
   gap: 24rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 36rpx 30rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
 }
 
 .profile-avatar-box {
@@ -676,86 +685,138 @@ const navTo = (url: string) => {
 }
 
 .profile-avatar-letter {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 50rpx;
-  background: #ffffff;
-  color: #1e3a8a;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background-color: #E4F0EB;
+  color: #0E6A4E;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40rpx;
-  font-weight: 700;
-  border: 4rpx solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.2);
+  font-size: 42rpx;
+  font-weight: 600;
 }
 
 .avatar-img {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 50rpx;
-  border: 4rpx solid rgba(255, 255, 255, 0.5);
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
 }
 
 .user-meta-box {
   flex: 1;
+  min-width: 0;
 }
 
 .name-line {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 14rpx;
 }
 
 .user-name {
-  font-size: 34rpx;
+  font-size: 36rpx;
   font-weight: 700;
-  color: #ffffff;
+  color: #1D2129;
+  letter-spacing: 0.5rpx;
 }
 
 .badge-certified {
-  font-size: 20rpx;
-  background-color: #10b981;
-  color: #ffffff;
-  padding: 2rpx 12rpx;
-  border-radius: 20rpx;
+  font-size: 18rpx;
+  color: #0E6A4E;
+  background-color: #E4F0EB;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 .user-sub-line {
-  font-size: 24rpx;
-  color: #cbd5e1;
-  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #7A818B;
+  margin-top: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-class-line {
-  font-size: 22rpx;
-  color: #94a3b8;
-  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #A2A8B0;
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .edit-profile-btn {
-  padding: 8rpx 18rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.4);
-  border-radius: 28rpx;
-  font-size: 22rpx;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+  font-size: 23rpx;
+  color: #7A818B;
+  padding: 10rpx 0 10rpx 10rpx;
 }
 
-/* 双积分对比大卡片 */
-/* 未登录引导卡：占据积分卡同样的上浮位置，避免未登录时露出两个 0 值 */
+/* ============ 积分看板 ============ */
+.dual-points-card {
+  margin: 20rpx 32rpx 0;
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
+  padding: 30rpx 8rpx;
+  display: flex;
+  align-items: stretch;
+}
+
+.point-box {
+  flex: 1;
+  padding: 4rpx 28rpx;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.point-box:active {
+  opacity: 0.7;
+}
+
+.points-divider {
+  width: 1rpx;
+  background-color: #F1EEE7;
+  margin: 6rpx 0;
+}
+
+.point-box-title {
+  font-size: 22rpx;
+  color: #8A9099;
+}
+
+.point-box-val {
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 10rpx 0 8rpx;
+  color: #1D2129;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1rpx;
+}
+
+.point-box-sub {
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+  font-size: 20rpx;
+  color: #9AA1AB;
+}
+
+/* 未登录引导 */
 .login-guide-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: -40rpx 32rpx 24rpx 32rpx;
-  padding: 30rpx 28rpx;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border-radius: 16rpx;
-  box-shadow: 0 8rpx 24rpx rgba(37, 99, 235, 0.22);
-  position: relative;
-  z-index: 10;
+  margin: 20rpx 32rpx 0;
+  padding: 32rpx 30rpx;
+  background-color: #0C4B38;
+  border-radius: 24rpx;
 }
 
 .lg-main {
@@ -767,111 +828,51 @@ const navTo = (url: string) => {
 .lg-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #ffffff;
+  color: #F6F3EC;
 }
 
 .lg-sub {
   font-size: 22rpx;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(246, 243, 236, 0.6);
 }
 
 .lg-action {
   flex-shrink: 0;
   font-size: 24rpx;
   font-weight: 600;
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.2);
-  padding: 10rpx 22rpx;
-  border-radius: 22rpx;
-}
-
-.dual-points-card {
-  margin: -40rpx 32rpx 24rpx 32rpx;
-  background: #ffffff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
-  border: 1rpx solid #e2e8f0;
-  position: relative;
-  z-index: 10;
-}
-
-.point-box {
+  color: #0C4B38;
+  background-color: #F6F3EC;
+  padding: 12rpx 26rpx;
   border-radius: 12rpx;
-  padding: 18rpx 20rpx;
-  display: flex;
-  flex-direction: column;
 }
 
-.point-box.cur {
-  background: #eff6ff;
-  border: 1rpx solid #bfdbfe;
-}
-
-.point-box.tot {
-  background: #faf5ff;
-  border: 1rpx solid #e9d5ff;
-}
-
-.point-box-title {
-  font-size: 22rpx;
-  font-weight: 500;
-}
-
-.point-box.cur .point-box-title {
-  color: #2563eb;
-}
-
-.point-box.tot .point-box-title {
-  color: #7e22ce;
-}
-
-.point-box-val {
-  font-size: 40rpx;
-  font-weight: 700;
-  line-height: 1.2;
-  margin: 6rpx 0;
-}
-
-.point-box.cur .point-box-val {
-  color: #1d4ed8;
-}
-
-.point-box.tot .point-box-val {
-  color: #6b21a8;
-}
-
-.point-box-sub {
-  font-size: 20rpx;
-  color: #64748b;
-}
-
-/* 四宫格入口金刚区 */
+/* ============ 四宫格 ============ */
 .grid-action-menu {
-  margin: 0 32rpx 24rpx 32rpx;
-  background: #ffffff;
-  border-radius: 16rpx;
-  padding: 28rpx 16rpx;
+  margin: 20rpx 32rpx 0;
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
+  padding: 30rpx 12rpx 26rpx;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
-  border: 1rpx solid #e2e8f0;
 }
 
 .grid-slot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12rpx;
+  gap: 14rpx;
+}
+
+.grid-slot:active {
+  opacity: 0.7;
 }
 
 .grid-icon-round {
   width: 84rpx;
   height: 84rpx;
-  border-radius: 20rpx;
+  border-radius: 22rpx;
+  background-color: #F5F3EE;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -882,162 +883,118 @@ const navTo = (url: string) => {
   position: absolute;
   top: -8rpx;
   right: -8rpx;
-  background-color: #ef4444;
-  color: #ffffff;
-  font-size: 20rpx;
-  min-width: 32rpx;
-  height: 32rpx;
-  line-height: 32rpx;
-  border-radius: 16rpx;
+  background-color: #B23B33;
+  color: #FFFFFF;
+  font-size: 18rpx;
+  min-width: 30rpx;
+  height: 30rpx;
+  line-height: 26rpx;
+  border-radius: 15rpx;
   text-align: center;
   padding: 0 6rpx;
-  font-weight: 700;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.2);
+  font-weight: 600;
+  border: 2rpx solid #FFFFFF;
 }
-
-.icon-activity {
-  background: #eff6ff;
-}
-
-.icon-orders {
-  background: #fef3c7;
-}
-
-.icon-points {
-  background: #faf5ff;
-}
-
-.icon-profile {
-  background: #ecfdf5;
-}
-
-.action-icon {
-  font-size: 40rpx;
-}
-
-
-
-.icon-activity {
-  color: #2563eb;
-}
-
-.icon-orders {
-  color: #d97706;
-}
-
-.icon-points {
-  color: #7e22ce;
-}
-
-.icon-profile {
-  color: #059669;
-}
-
-
 
 .slot-text {
-  font-size: 24rpx;
-  font-weight: 500;
-  color: #334155;
+  font-size: 23rpx;
+  color: #4A5058;
 }
 
-/* 列表菜单 */
+/* ============ 列表菜单 ============ */
 .cell-menu-list {
-  margin: 0 32rpx 40rpx 32rpx;
-  background: #ffffff;
-  border-radius: 16rpx;
+  margin: 20rpx 32rpx 0;
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
-  border: 1rpx solid #e2e8f0;
 }
 
 .cell-menu-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 28rpx 24rpx;
-  border-bottom: 1rpx solid #f1f5f9;
+  padding: 27rpx 28rpx;
+  border-bottom: 1rpx solid #F5F2EB;
 }
 
 .cell-menu-item:last-child {
   border-bottom: none;
 }
 
-.cell-left-part {
-  /* app-icon 用 currentColor，这里统一列表项图标的灰 */
-  color: #64748b;
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
+.cell-menu-item:active {
+  background-color: #FAF9F6;
 }
 
-.cell-icon {
-  font-size: 32rpx;
+.cell-left-part {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  min-width: 0;
 }
 
 .cell-title {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #1e293b;
+  font-size: 27rpx;
+  color: #1D2129;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cell-right-part {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 4rpx;
+  flex-shrink: 0;
 }
 
 .cell-sub-text {
-  font-size: 24rpx;
-  color: #64748b;
+  font-size: 23rpx;
+  color: #A2A8B0;
 }
 
 .cell-sub-warning {
-  font-size: 24rpx;
-  color: #f59e0b;
-  font-weight: 500;
-}
-
-.cell-sub-success {
-  font-size: 24rpx;
-  color: #10b981;
+  font-size: 23rpx;
+  color: #A06A17;
 }
 
 .cell-sub-ai {
-  font-size: 24rpx;
-  color: #2563eb;
-  font-weight: 600;
+  font-size: 23rpx;
+  color: #0E6A4E;
 }
 
-.cell-arrow {
-  font-size: 24rpx;
-  color: #94a3b8;
-}
-
-/* 退出登录按钮 */
+/* ============ 退出登录 ============ */
 .logout-wrap {
-  margin: 0 32rpx;
+  margin: 28rpx 32rpx 0;
 }
 
 .logout-btn {
-  background: #ffffff;
-  color: #ef4444;
-  border: 1rpx solid #fecaca;
-  border-radius: 40rpx;
-  font-size: 28rpx;
+  background-color: #FFFFFF;
+  color: #B23B33;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 999rpx;
+  font-size: 27rpx;
   font-weight: 500;
-  height: 84rpx;
-  line-height: 84rpx;
+  height: 88rpx;
+  line-height: 86rpx;
 }
 
-/* 资料修改模态弹窗 */
+.logout-btn::after {
+  border: none;
+}
+
+.logout-btn:active {
+  background-color: #FAF6F5;
+}
+
+/* ============ 弹窗 ============ */
 .modal-backdrop {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(17, 20, 24, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1048,63 +1005,67 @@ const navTo = (url: string) => {
 .modal-card {
   width: 100%;
   max-width: 640rpx;
-  background: #ffffff;
-  border-radius: 20rpx;
+  background: #FFFFFF;
+  border-radius: 28rpx;
   overflow: hidden;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 30rpx;
-  border-bottom: 1rpx solid #f1f5f9;
+  padding: 34rpx 34rpx 20rpx;
+  flex-shrink: 0;
 }
 
 .modal-title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 700;
-  color: #0f172a;
+  color: #1D2129;
 }
 
-.modal-close {
-  font-size: 40rpx;
-  color: #94a3b8;
-  padding: 0 10rpx;
+.modal-close-x {
+  font-size: 44rpx;
   line-height: 1;
+  color: #B4B9C0;
+  padding: 0 8rpx;
 }
 
 .modal-body {
-  padding: 30rpx;
-  max-height: 70vh;
+  padding: 8rpx 34rpx 12rpx;
   overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .form-item {
-  margin-bottom: 24rpx;
+  margin-bottom: 26rpx;
 }
 
 .form-item.readonly {
-  background: #f8fafc;
-  padding: 16rpx;
-  border-radius: 10rpx;
-  border: 1rpx dashed #cbd5e1;
+  background-color: #FAF9F6;
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
 }
 
-/* 头像上传区 */
+.form-item.readonly .form-label {
+  margin-bottom: 6rpx;
+}
+
 .avatar-upload-row {
   display: flex;
   align-items: center;
-  gap: 20rpx;
+  gap: 22rpx;
 }
 
 .avatar-preview {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 60rpx;
-  background: #eff6ff;
-  border: 2rpx solid #dbeafe;
+  border-radius: 50%;
+  background: #E4F0EB;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1119,8 +1080,8 @@ const navTo = (url: string) => {
 
 .avatar-preview-letter {
   font-size: 44rpx;
-  font-weight: 700;
-  color: #2563eb;
+  font-weight: 600;
+  color: #0E6A4E;
 }
 
 .avatar-upload-meta {
@@ -1137,11 +1098,10 @@ const navTo = (url: string) => {
   gap: 8rpx;
   align-self: flex-start;
   padding: 12rpx 24rpx;
-  border-radius: 40rpx;
-  background: #eff6ff;
-  border: 2rpx solid #bfdbfe;
-  color: #2563eb;
-  font-size: 24rpx;
+  border-radius: 999rpx;
+  background-color: #E4F0EB;
+  color: #0E6A4E;
+  font-size: 23rpx;
   font-weight: 600;
 }
 
@@ -1151,104 +1111,122 @@ const navTo = (url: string) => {
 
 .avatar-upload-tip {
   font-size: 20rpx;
-  color: #94a3b8;
-  line-height: 1.5;
+  color: #A2A8B0;
 }
 
 .form-label {
   display: block;
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #475569;
+  font-size: 23rpx;
+  font-weight: 500;
+  color: #7A818B;
   margin-bottom: 10rpx;
 }
 
 .required {
-  color: #ef4444;
+  color: #B23B33;
 }
 
 .form-val-readonly {
   font-size: 26rpx;
-  color: #64748b;
+  color: #4A5058;
 }
 
 .account-hint-pill {
-  background: #f1f5f9;
-  border-radius: 12rpx;
-  padding: 16rpx 20rpx;
-  margin-bottom: 24rpx;
-  font-size: 26rpx;
+  background-color: #FAF9F6;
+  border-radius: 14rpx;
+  padding: 18rpx 22rpx;
+  margin-bottom: 26rpx;
+  font-size: 24rpx;
   display: flex;
   align-items: center;
-  border: 1rpx solid #e2e8f0;
+  gap: 10rpx;
 }
+
 .hint-label {
-  color: #64748b;
+  color: #8A9099;
 }
+
 .hint-val {
-  color: #1e293b;
+  color: #1D2129;
   font-weight: 600;
 }
 
 .form-input {
   width: 100%;
-  height: 76rpx;
-  background: #f8fafc;
-  border: 1rpx solid #cbd5e1;
-  border-radius: 10rpx;
-  padding: 0 20rpx;
-  font-size: 28rpx;
-  color: #0f172a;
-  box-sizing: border-box;
+  height: 84rpx;
+  background-color: #FAF9F6;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 14rpx;
+  padding: 0 22rpx;
+  font-size: 27rpx;
+  color: #1D2129;
+}
+
+.input-placeholder {
+  color: #B4B9C0;
 }
 
 .gender-radio-group {
   display: flex;
-  gap: 20rpx;
+  gap: 16rpx;
 }
 
 .radio-pill {
   flex: 1;
   text-align: center;
-  padding: 16rpx 0;
-  background: #f1f5f9;
-  border: 1rpx solid #cbd5e1;
-  border-radius: 10rpx;
+  padding: 18rpx 0;
+  background-color: #FAF9F6;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 14rpx;
   font-size: 26rpx;
-  color: #475569;
+  color: #7A818B;
 }
 
 .radio-pill.active {
-  background: #eff6ff;
-  border-color: #3b82f6;
-  color: #1d4ed8;
+  background-color: #E4F0EB;
+  border-color: #0E6A4E;
+  color: #0E6A4E;
   font-weight: 600;
 }
 
 .modal-footer {
   display: flex;
-  gap: 20rpx;
-  padding: 24rpx 30rpx 30rpx 30rpx;
-  border-top: 1rpx solid #f1f5f9;
+  gap: 18rpx;
+  padding: 20rpx 34rpx 34rpx;
+  flex-shrink: 0;
 }
 
 .modal-cancel-btn {
   flex: 1;
-  background: #f1f5f9;
-  color: #64748b;
-  font-size: 26rpx;
-  height: 76rpx;
-  line-height: 76rpx;
-  border-radius: 12rpx;
+  background-color: #F5F3EE;
+  color: #4A5058;
+  font-size: 27rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 16rpx;
+  font-weight: 500;
+  border: none;
+  margin: 0;
+}
+
+.modal-cancel-btn::after {
+  border: none;
 }
 
 .modal-submit-btn {
   flex: 1;
-  background: #2563eb;
-  color: #ffffff;
-  font-size: 26rpx;
-  height: 76rpx;
-  line-height: 76rpx;
-  border-radius: 12rpx;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
+  font-size: 27rpx;
+  font-weight: 600;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 16rpx;
+  border: none;
+  margin: 0;
+}
+
+.modal-submit-btn::after {
+  border: none;
 }
 </style>

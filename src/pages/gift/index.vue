@@ -98,53 +98,52 @@ onShow(() => {
 
 <template>
   <view class="gift-mall-container">
-    <!-- 积分卡片 -->
-    <view class="mall-banner-card">
-      <view class="mall-balance-top">
-        <view>
-          <view class="mall-balance-label">当前可用积分</view>
-          <view class="mall-balance-value">
-            {{ currentPoints }}
-            <text class="mall-pts-unit">积分</text>
-          </view>
-        </view>
-        <view class="balance-rank-badge" @click="goToRank">
-          积分光荣榜 >
+    <!-- 积分余额卡 -->
+    <view class="balance-card">
+      <view class="balance-main">
+        <text class="balance-label">可用积分</text>
+        <view class="balance-value">
+          <text class="balance-num">{{ currentPoints }}</text>
+          <text class="balance-unit">分</text>
         </view>
       </view>
 
-      <view class="mall-balance-actions">
-        <view class="mall-action-link" @click="goToOrders">
-          <app-icon name="file-text" :size="26" color="#2563eb" />
-          <text class="action-text">我的兑换订单 (出示提货码)</text>
-          <text class="action-arrow">></text>
+      <view class="balance-side">
+        <view class="side-link" @click="goToRank">
+          <text>积分光荣榜</text>
+          <app-icon name="chevron-right" :size="22" color="#9AA1AB" />
+        </view>
+        <view class="side-divider" />
+        <view class="side-link" @click="goToOrders">
+          <text>兑换记录</text>
+          <app-icon name="chevron-right" :size="22" color="#9AA1AB" />
         </view>
       </view>
     </view>
 
-    <!-- 筛选分段横条 -->
-    <view class="mall-filter-strip">
-      <view class="filter-tabs">
-        <view
-          :class="['filter-tab-pill', currentTab === 'ALL' ? 'active' : '']"
-          @click="handleTabChange('ALL')"
-        >
-          全部商品
-        </view>
-        <view
-          :class="['filter-tab-pill', currentTab === 'AFFORDABLE' ? 'active' : '']"
-          @click="handleTabChange('AFFORDABLE')"
-        >
-          我能兑换
-        </view>
-        <view
-          :class="['filter-tab-pill', currentTab === 'FEATURED' ? 'active' : '']"
-          @click="handleTabChange('FEATURED')"
-        >
-          库存充足
-        </view>
+    <!-- 筛选下划线栏 -->
+    <view class="filter-bar">
+      <view
+        class="filter-tab"
+        :class="{ active: currentTab === 'ALL' }"
+        @click="handleTabChange('ALL')"
+      >
+        全部商品
       </view>
-      <text class="strip-tip">凭提货码线下核销</text>
+      <view
+        class="filter-tab"
+        :class="{ active: currentTab === 'AFFORDABLE' }"
+        @click="handleTabChange('AFFORDABLE')"
+      >
+        我能兑换
+      </view>
+      <view
+        class="filter-tab"
+        :class="{ active: currentTab === 'FEATURED' }"
+        @click="handleTabChange('FEATURED')"
+      >
+        库存充足
+      </view>
     </view>
 
     <!-- 礼品双列网格 -->
@@ -163,7 +162,7 @@ onShow(() => {
             class="thumb-img"
           />
           <view v-else class="thumb-placeholder">
-            <app-icon name="gift" :size="64" color="#cbd5e1" stroke-width="1.6" />
+            <app-icon name="gift" :size="56" color="#B4B9C0" stroke-width="1.4" />
           </view>
           <view v-if="item.stock <= 0" class="out-of-stock-mask">
             已兑罄
@@ -174,10 +173,10 @@ onShow(() => {
           <view class="gift-item-title">{{ item.name }}</view>
           <view class="gift-pts-row">
             <text class="pts-number">{{ item.pointsCost }}</text>
-            <text class="pts-unit"> 积分</text>
+            <text class="pts-unit">积分</text>
           </view>
           <view class="gift-sub-row">
-            <text class="stock-text">库存 {{ item.stock }} 件</text>
+            <text class="stock-text">余 {{ item.stock }}</text>
             <text
               :class="[
                 'afford-status',
@@ -209,156 +208,144 @@ onShow(() => {
       desc="礼品会不定期补货，稍后再来看看"
     />
 
-    <!-- 分页触底加载状态提示 -->
+    <!-- 分页加载提示 -->
     <view v-if="filteredGifts.length > 0" class="load-more-status">
-      <text v-if="loading" class="status-text">正在加载更多礼品...</text>
-      <text v-else-if="!hasMore" class="status-text">—— 到底了，共 {{ giftList.length }} 件上架礼品 ——</text>
-      <text v-else class="status-text" @click="fetchGifts(false)">上滑或点击加载更多</text>
+      <text v-if="loading" class="status-text">正在加载...</text>
+      <text v-else-if="!hasMore" class="status-text">没有更多了</text>
+      <text v-else class="status-text" @click="fetchGifts(false)">上滑加载更多</text>
     </view>
   </view>
 </template>
 
 <style scoped>
-.load-more-status {
-  padding: 30rpx 0 20rpx;
-  text-align: center;
-}
-
-.status-text {
-  font-size: 24rpx;
-  color: #94a3b8;
-}
-
 .gift-mall-container {
   min-height: 100vh;
-  background-color: #f5f6f8;
+  background-color: #F5F3EE;
   padding-bottom: 40rpx;
 }
 
-.mall-banner-card {
-  margin: 24rpx 32rpx;
-  background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
-  border-radius: 16rpx;
-  padding: 32rpx;
-  color: #ffffff;
-  box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.12);
-}
-
-.mall-balance-top {
+/* ============ 余额卡 ============ */
+.balance-card {
+  margin: 24rpx 32rpx 8rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
+  padding: 30rpx 32rpx;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 }
 
-.mall-balance-label {
-  font-size: 24rpx;
-  color: #cbd5e1;
+.balance-label {
+  font-size: 22rpx;
+  color: #8A9099;
+  letter-spacing: 0.5rpx;
 }
 
-.mall-balance-value {
-  font-size: 56rpx;
-  font-weight: 700;
-  color: #fbbf24;
-  line-height: 1.2;
+.balance-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
   margin-top: 8rpx;
 }
 
-.mall-pts-unit {
-  font-size: 26rpx;
-  font-weight: normal;
-  color: #fde68a;
-  margin-left: 8rpx;
+.balance-num {
+  font-size: 60rpx;
+  font-weight: 700;
+  color: #1D2129;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1rpx;
 }
 
-.balance-rank-badge {
-  background: rgba(255, 255, 255, 0.18);
-  border: 1rpx solid rgba(255, 255, 255, 0.28);
-  border-radius: 28rpx;
-  padding: 8rpx 20rpx;
-  font-size: 22rpx;
-  color: #ffffff;
+.balance-unit {
+  font-size: 24rpx;
+  color: #8A9099;
 }
 
-.mall-balance-actions {
-  margin-top: 24rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.14);
+.balance-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  padding-left: 28rpx;
+  border-left: 1rpx solid #F1EEE7;
 }
 
-.mall-action-link {
+.side-link {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 4rpx;
   font-size: 24rpx;
-  color: #e2e8f0;
+  color: #4A5058;
+  white-space: nowrap;
 }
 
-.action-icon {
-  font-size: 26rpx;
+.side-link:active {
+  color: #0E6A4E;
 }
 
-.action-text {
-  flex: 1;
+.side-divider {
+  height: 1rpx;
+  background-color: #F1EEE7;
 }
 
-.action-arrow {
-  color: #94a3b8;
-  font-size: 24rpx;
-}
-
-.mall-filter-strip {
+/* ============ 筛选栏 ============ */
+.filter-bar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8rpx 32rpx 20rpx;
+  gap: 44rpx;
+  padding: 20rpx 32rpx 0;
 }
 
-.filter-tabs {
-  display: flex;
-  gap: 12rpx;
-}
-
-.filter-tab-pill {
-  padding: 8rpx 24rpx;
-  border-radius: 28rpx;
-  font-size: 24rpx;
+.filter-tab {
+  position: relative;
+  padding: 12rpx 0 18rpx;
+  font-size: 27rpx;
+  color: #7A818B;
   font-weight: 500;
-  color: #475569;
-  background: #f0f2f5;
-  border: 1rpx solid #e2e8f0;
 }
 
-.filter-tab-pill.active {
-  background: #2563eb;
-  color: #ffffff;
-  border-color: #2563eb;
+.filter-tab.active {
+  color: #1D2129;
+  font-weight: 700;
 }
 
-.strip-tip {
-  font-size: 22rpx;
-  color: #64748b;
+.filter-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4rpx;
+  width: 32rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background-color: #0E6A4E;
 }
 
+/* ============ 礼品网格 ============ */
 .gift-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20rpx;
-  padding: 0 32rpx 40rpx;
+  padding: 16rpx 32rpx 8rpx;
 }
 
 .gift-item-card {
-  background: #ffffff;
-  border-radius: 12rpx;
-  border: 1rpx solid #e2e8f0;
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.02);
+  min-width: 0;
+}
+
+.gift-item-card:active {
+  transform: scale(0.99);
 }
 
 .gift-thumb-box {
-  height: 240rpx;
-  background: #f8fafc;
+  height: 236rpx;
+  background-color: #F7F5F0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -376,25 +363,21 @@ onShow(() => {
   justify-content: center;
 }
 
-.placeholder-icon {
-  font-size: 80rpx;
-  opacity: 0.8;
-}
-
 .out-of-stock-mask {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  color: #ffffff;
+  background: rgba(29, 33, 41, 0.42);
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28rpx;
-  font-weight: 600;
+  font-size: 26rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
 }
 
 .gift-item-body {
-  padding: 18rpx;
+  padding: 18rpx 20rpx 20rpx;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -403,59 +386,69 @@ onShow(() => {
 .gift-item-title {
   font-size: 26rpx;
   font-weight: 600;
-  color: #1e293b;
-  line-height: 1.4;
+  color: #1D2129;
+  line-height: 1.45;
   margin-bottom: 12rpx;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  height: 72rpx;
+  height: 76rpx;
 }
 
 .gift-pts-row {
   display: flex;
   align-items: baseline;
-  color: #f59e0b;
-  font-weight: 700;
+  gap: 4rpx;
   margin-top: auto;
 }
 
 .pts-number {
   font-size: 34rpx;
+  font-weight: 700;
+  color: #A06A17;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
 .pts-unit {
-  font-size: 22rpx;
-  color: #64748b;
-  font-weight: normal;
+  font-size: 20rpx;
+  color: #8A9099;
 }
 
 .gift-sub-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 22rpx;
-  margin-top: 8rpx;
+  font-size: 21rpx;
+  margin-top: 10rpx;
 }
 
 .stock-text {
-  color: #64748b;
+  color: #9AA1AB;
+  font-variant-numeric: tabular-nums;
 }
 
 .afford-status.can {
-  color: #10b981;
-  font-weight: 500;
+  color: #0E6A4E;
 }
 
 .afford-status.cannot {
-  color: #64748b;
+  color: #9AA1AB;
 }
 
 .afford-status.empty {
-  color: #ef4444;
+  color: #B23B33;
 }
 
+/* ============ 加载状态 ============ */
+.load-more-status {
+  padding: 28rpx 0 24rpx;
+  text-align: center;
+}
 
-
+.status-text {
+  font-size: 22rpx;
+  color: #A2A8B0;
+}
 </style>

@@ -7,7 +7,7 @@
           <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" />
         </svg>
       </view>
-      <text class="nav-title">权威电子结项证书</text>
+      <text class="nav-title">电子证书</text>
       <view class="nav-placeholder" @click="goToVerifyCenter">
         <text class="verify-link">验真</text>
       </view>
@@ -309,17 +309,17 @@ const renderCertToPng = (cert: MyCertificateItem): string => {
 
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, W, H)
-  ctx.strokeStyle = '#1e3a8a'
+  ctx.strokeStyle = '#8A5A18'
   ctx.lineWidth = 3
   ctx.strokeRect(24, 24, W - 48, H - 48)
-  ctx.strokeStyle = '#93c5fd'
+  ctx.strokeStyle = '#C9A15C'
   ctx.lineWidth = 1
   ctx.strokeRect(34, 34, W - 68, H - 68)
 
   ctx.save()
   ctx.translate(W / 2, H / 2)
   ctx.rotate(-Math.PI / 7)
-  ctx.fillStyle = 'rgba(30, 58, 138, 0.05)'
+  ctx.fillStyle = 'rgba(138, 90, 24, 0.05)'
   ctx.font = 'bold 52px sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText('CAMPUS CREDENTIAL', 0, 0)
@@ -416,39 +416,44 @@ onMounted(() => {
 <style scoped>
 .cert-page-wrap {
   min-height: 100vh;
-  background: #0f172a;
-  padding-bottom: 40px;
+  background-color: #0F1411;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
+/* 顶部导航 */
 .cert-nav-header {
   padding: calc(var(--status-bar-height, 0px) + 12px) 16px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(15, 23, 42, 0.96);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(15, 20, 17, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   position: sticky;
   top: 0;
   z-index: 20;
 }
 
 .cert-back-btn {
-  color: #ffffff;
+  color: #F6F3EC;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cert-back-btn:active {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .nav-title {
   font-size: 16px;
   font-weight: 600;
-  color: #ffffff;
+  color: #F6F3EC;
+  letter-spacing: 0.5px;
 }
 
 .nav-placeholder {
@@ -458,63 +463,59 @@ onMounted(() => {
 
 .verify-link {
   font-size: 13px;
-  color: #38bdf8;
+  color: #8FC7AF;
   font-weight: 500;
 }
 
-/* 证书横滑切换栏 */
+/* 证书切换 */
 .cert-scroll-tabs {
   white-space: nowrap;
-  padding: 12px 16px;
+  padding: 14px 16px 4px;
   box-sizing: border-box;
 }
 
 .tabs-inner {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .cert-tab-pill {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  padding: 6px 14px;
-  border-radius: 20px;
-  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.06);
+  padding: 7px 16px;
+  border-radius: 999px;
   transition: all 0.2s;
   flex-shrink: 0;
 }
 
 .cert-tab-pill.active {
-  background: #2563eb;
-  border-color: #3b82f6;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+  background-color: #0E6A4E;
 }
 
 .pill-text {
   font-size: 12px;
-  color: #cbd5e1;
+  color: rgba(246, 243, 236, 0.6);
 }
 
 .cert-tab-pill.active .pill-text {
-  color: #ffffff;
+  color: #F6F3EC;
   font-weight: 600;
 }
 
-/* 证书画幅 */
+/* 证书画幅（保持纸质证书质感） */
 .cert-stage {
-  padding: 10px 16px;
+  padding: 14px 16px;
 }
 
 .cert-card-board {
-  background: #fffdfa;
-  border: 6px double #b45309;
-  border-radius: 12px;
-  padding: 24px 16px 20px;
+  background: #FFFDF8;
+  border: 6px double #9A6B21;
+  border-radius: 10px;
+  padding: 26px 18px 22px;
   position: relative;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
   overflow: hidden;
   text-align: center;
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .cert-watermark-txt {
@@ -524,7 +525,7 @@ onMounted(() => {
   transform: translate(-50%, -50%) rotate(-25deg);
   font-size: 34px;
   font-weight: 900;
-  color: rgba(180, 83, 9, 0.05);
+  color: rgba(154, 107, 33, 0.055);
   pointer-events: none;
   white-space: nowrap;
   letter-spacing: 4px;
@@ -533,23 +534,23 @@ onMounted(() => {
 .cert-sub-header {
   font-size: 9px;
   letter-spacing: 2.5px;
-  color: #78350f;
+  color: #8A6A38;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .cert-main-title {
-  font-size: 22px;
-  font-weight: 800;
-  color: #b45309;
-  letter-spacing: 6px;
-  margin-bottom: 18px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #8A5A18;
+  letter-spacing: 7px;
+  margin-bottom: 20px;
 }
 
 .cert-body-content {
   font-size: 13px;
-  color: #334155;
-  line-height: 1.9;
+  color: #3D4249;
+  line-height: 2;
   text-align: justify;
   padding: 0 6px;
   margin-bottom: 24px;
@@ -558,28 +559,32 @@ onMounted(() => {
 .cert-student-name {
   font-size: 15px;
   font-weight: 700;
-  color: #1e293b;
-  border-bottom: 2px solid #b45309;
+  color: #1D2129;
+  border-bottom: 1.5px solid #9A6B21;
   padding: 0 4px;
 }
 
 .cert-student-no {
-  font-family: monospace;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
 }
 
 .cert-act-name {
   font-weight: 700;
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .cert-revoked-tag {
-  background: #fee2e2;
-  border: 1px solid #fca5a5;
-  color: #dc2626;
-  padding: 6px;
+  background: #FAEDEB;
+  color: #B23B33;
+  padding: 8px;
   border-radius: 4px;
   font-size: 11px;
   margin-bottom: 14px;
+}
+
+.cert-revoked-tag.expired {
+  background: #F8F1E3;
+  color: #A06A17;
 }
 
 .cert-bottom-meta {
@@ -597,8 +602,8 @@ onMounted(() => {
 .qr-canvas {
   width: 50px;
   height: 50px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
+  background: #FFFFFF;
+  border: 1px solid #DDD8CC;
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -608,9 +613,10 @@ onMounted(() => {
 .cert-no-label {
   display: block;
   font-size: 9px;
-  color: #64748b;
-  margin-top: 4px;
-  font-family: monospace;
+  color: #8A9099;
+  margin-top: 5px;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  white-space: nowrap;
 }
 
 .cert-signer-box {
@@ -623,13 +629,13 @@ onMounted(() => {
 
 .cert-signer-box .issuer-name {
   font-weight: 700;
-  color: #1e293b;
+  color: #1D2129;
   font-size: 13px;
 }
 
 .cert-signer-box .issue-date {
   font-size: 11px;
-  color: #64748b;
+  color: #8A9099;
   margin-top: 2px;
 }
 
@@ -643,12 +649,14 @@ onMounted(() => {
   opacity: 0.9;
   pointer-events: none;
 }
+
 .cert-official-seal-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+
 .seal-issuer-txt {
   position: absolute;
   top: 50px;
@@ -657,9 +665,10 @@ onMounted(() => {
   text-align: center;
   font-size: 9px;
   font-weight: 700;
-  color: #dc2626;
+  color: #C0392B;
   letter-spacing: 1px;
 }
+
 .seal-verify-txt {
   position: absolute;
   top: 60px;
@@ -667,38 +676,46 @@ onMounted(() => {
   right: 0;
   text-align: center;
   font-size: 8px;
-  color: #dc2626;
+  color: #C0392B;
 }
 
 /* 操作按钮 */
 .cert-action-bar {
-  padding: 16px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   display: flex;
   gap: 12px;
 }
 
 .btn {
   flex: 1;
-  height: 42px;
-  border-radius: 8px;
+  height: 44px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
+  margin: 0;
+}
+
+.btn::after {
+  border: none;
 }
 
 .btn-outline {
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(246, 243, 236, 0.22);
+  color: #F6F3EC;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .btn-primary {
-  background: #2563eb;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  background-color: #0E6A4E;
+  color: #FFFFFF;
+}
+
+.btn-primary:active {
+  background-color: #0B563F;
 }
 
 /* 核验浮层 */
@@ -716,89 +733,74 @@ onMounted(() => {
 .verify-popup-card {
   width: 100%;
   max-width: 360px;
-  background: #ffffff;
-  border-radius: 12px;
+  background: #FFFFFF;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .popup-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 18px 18px 10px;
 }
 
 .popup-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .popup-close {
-  font-size: 20px;
-  color: #94a3b8;
-  cursor: pointer;
+  font-size: 22px;
+  color: #B4B9C0;
+  line-height: 1;
+  padding: 0 4px;
 }
 
 .popup-body {
-  padding: 16px;
+  padding: 6px 18px 16px;
+  overflow-y: auto;
 }
 
 .verify-status-tag {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 6px;
-  padding: 10px;
+  background-color: #F3F8F5;
+  border-radius: 10px;
+  padding: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .verify-status-tag.revoked {
-  background: #fef2f2;
-  border-color: #fecaca;
+  background-color: #FAEDEB;
+}
+
+.verify-status-tag.expired {
+  background-color: #F8F1E3;
 }
 
 .status-icon {
   font-weight: 800;
   font-size: 16px;
-  color: #16a34a;
+  color: #0E6A4E;
 }
 
-.verify-status-tag.revoked .status-icon {
-  color: #dc2626;
-}
+.verify-status-tag.revoked .status-icon { color: #B23B33; }
+.verify-status-tag.expired .status-icon { color: #A06A17; }
 
 .status-txt {
   font-size: 13px;
-  font-weight: 700;
-  color: #16a34a;
+  font-weight: 600;
+  color: #0E6A4E;
 }
 
-.verify-status-tag.revoked .status-txt {
-  color: #dc2626;
-}
-.verify-status-tag.expired {
-  background: #fffbeb;
-  border-color: #fde68a;
-}
-.verify-status-tag.expired .status-icon {
-  color: #d97706;
-}
-.verify-status-tag.expired .status-txt {
-  color: #b45309;
-}
-.cert-empty-wrap {
-  padding: 60px 24px;
-}
-.cert-revoked-tag.expired {
-  background: #fef3c7;
-  border-color: #fcd34d;
-  color: #b45309;
-}
+.verify-status-tag.revoked .status-txt { color: #B23B33; }
+.verify-status-tag.expired .status-txt { color: #A06A17; }
 
 .verify-info-list {
   font-size: 12px;
@@ -807,40 +809,56 @@ onMounted(() => {
 
 .info-row {
   display: flex;
+  padding: 7px 0;
+  border-bottom: 1px solid #F5F2EB;
+}
+
+.info-row:last-child {
+  border-bottom: none;
 }
 
 .info-row .k {
-  width: 70px;
-  color: #64748b;
+  width: 72px;
+  color: #8A9099;
+  flex-shrink: 0;
 }
 
 .info-row .v {
   flex: 1;
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .info-row .v.mono {
-  font-family: monospace;
-  color: #2563eb;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  color: #0E6A4E;
   font-weight: 600;
 }
 
 .text-danger {
-  color: #dc2626;
+  color: #B23B33;
 }
 
 .popup-footer {
-  padding: 12px 16px;
-  border-top: 1px solid #f1f5f9;
+  padding: 12px 18px 18px;
 }
 
 .btn-primary-full {
   width: 100%;
-  height: 38px;
-  background: #2563eb;
-  color: #ffffff;
-  border-radius: 6px;
+  height: 42px;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
+  border-radius: 12px;
   font-size: 14px;
+  font-weight: 600;
   border: none;
+  margin: 0;
+}
+
+.btn-primary-full::after {
+  border: none;
+}
+
+.cert-empty-wrap {
+  padding: 60px 24px;
 }
 </style>

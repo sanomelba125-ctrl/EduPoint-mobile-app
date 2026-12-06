@@ -40,13 +40,13 @@
         <!-- 头部状态标识 -->
         <view class="status-banner">
           <view class="status-badge-icon">
-            <svg v-if="result.status === 1" viewBox="0 0 24 24" width="28" height="28" fill="#16a34a">
+            <svg v-if="result.status === 1" viewBox="0 0 24 24" width="28" height="28" fill="#0E6A4E">
               <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1M10 16.5L6 12.5L7.41 11.09L10 13.67L16.59 7.08L18 8.5L10 16.5Z"/>
             </svg>
-            <svg v-else-if="result.status === 3" viewBox="0 0 24 24" width="28" height="28" fill="#f59e0b">
+            <svg v-else-if="result.status === 3" viewBox="0 0 24 24" width="28" height="28" fill="#A06A17">
               <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/>
             </svg>
-            <svg v-else viewBox="0 0 24 24" width="28" height="28" fill="#dc2626">
+            <svg v-else viewBox="0 0 24 24" width="28" height="28" fill="#B23B33">
               <path d="M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z"/>
             </svg>
           </view>
@@ -165,7 +165,7 @@ const handleBack = () => {
 <style scoped>
 .verify-page-wrap {
   min-height: 100vh;
-  background: #f8fafc;
+  background: #F5F3EE;
   padding-bottom: 40px;
 }
 
@@ -174,86 +174,101 @@ const handleBack = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: #F5F3EE;
 }
 
 .back-btn {
-  color: #1e293b;
+  color: #4A5058;
   width: 32px;
   height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1f5f9;
+  background: #FFFFFF;
+  border: 1px solid #ECE9E2;
+}
+
+.back-btn:active {
+  background: #F1EFE9;
 }
 
 .header-title {
   font-size: 16px;
   font-weight: 600;
-  color: #0f172a;
+  color: #1D2129;
 }
 
 .search-card {
-  margin: 16px;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 18px 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  margin: 8px 16px 16px;
+  background: #FFFFFF;
+  border-radius: 18px;
+  border: 1px solid #ECE9E2;
+  padding: 20px 18px;
 }
 
 .search-intro {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .intro-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
-  color: #1e293b;
+  color: #1D2129;
   display: block;
+  letter-spacing: 0.3px;
 }
 
 .intro-desc {
   font-size: 12px;
-  color: #64748b;
-  margin-top: 4px;
+  color: #8A9099;
+  margin-top: 6px;
   display: block;
+  line-height: 1.5;
 }
 
 .input-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
 .cert-input {
   flex: 1;
-  height: 42px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 0 12px;
+  height: 44px;
+  background: #FAF9F6;
+  border: 1px solid #E6E2DA;
+  border-radius: 12px;
+  padding: 0 14px;
   font-size: 13px;
-  font-family: monospace;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  color: #1D2129;
 }
 
 .input-placeholder {
-  color: #94a3b8;
+  color: #B4B9C0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .verify-btn {
-  width: 80px;
-  height: 42px;
-  background: #2563eb;
-  color: #ffffff;
-  border-radius: 8px;
+  min-width: 84px;
+  padding: 0 18px;
+  height: 44px;
+  background: #0E6A4E;
+  color: #FFFFFF;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border: none;
+  margin: 0;
+}
+
+.verify-btn::after {
   border: none;
 }
 
@@ -264,8 +279,9 @@ const handleBack = () => {
 }
 
 .quick-title {
-  font-size: 12px;
-  color: #94a3b8;
+  font-size: 11px;
+  color: #A2A8B0;
+  line-height: 1.5;
 }
 
 .result-wrap {
@@ -273,41 +289,39 @@ const handleBack = () => {
 }
 
 .result-card {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #86efac;
-  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.08);
+  background: #FFFFFF;
+  border-radius: 18px;
+  border: 1px solid #ECE9E2;
   overflow: hidden;
 }
 
-.result-card.revoked {
-  border-color: #fca5a5;
-  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.08);
-}
-
 .status-banner {
-  background: #f0fdf4;
-  padding: 16px;
+  background: #F3F8F5;
+  padding: 18px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #dcfce7;
+  border-bottom: 1px solid #E7F0EB;
 }
 
 .result-card.revoked .status-banner {
-  background: #fef2f2;
-  border-bottom-color: #fee2e2;
+  background: #FAEDEB;
+  border-bottom-color: #F3DDD9;
+}
+
+.result-card.expired .status-banner {
+  background: #F8F1E3;
+  border-bottom-color: #F0E5CD;
 }
 
 .status-badge-icon {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #ffffff;
+  background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .status-texts {
@@ -318,38 +332,32 @@ const handleBack = () => {
 .status-main {
   font-size: 16px;
   font-weight: 700;
-  color: #16a34a;
+  color: #0E6A4E;
 }
 
 .result-card.revoked .status-main {
-  color: #dc2626;
+  color: #B23B33;
 }
-.result-card.expired {
-  border-color: #fde68a;
-  box-shadow: 0 4px 16px rgba(217, 119, 6, 0.08);
-}
-.result-card.expired .status-banner {
-  background: #fffbeb;
-  border-bottom-color: #fef3c7;
-}
+
 .result-card.expired .status-main {
-  color: #b45309;
+  color: #A06A17;
 }
 
 .status-sub {
   font-size: 11px;
-  color: #64748b;
-  margin-top: 2px;
+  color: #8A9099;
+  margin-top: 3px;
+  line-height: 1.5;
 }
 
 .info-list {
-  padding: 16px;
+  padding: 8px 16px 12px;
 }
 
 .info-item {
   display: flex;
-  padding: 8px 0;
-  border-bottom: 1px dashed #f1f5f9;
+  padding: 10px 0;
+  border-bottom: 1px solid #F5F2EB;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -360,51 +368,50 @@ const handleBack = () => {
 
 .item-label {
   width: 76px;
-  color: #64748b;
+  color: #8A9099;
   flex-shrink: 0;
 }
 
 .item-value {
   flex: 1;
-  color: #1e293b;
+  color: #1D2129;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .item-value.mono {
-  font-family: monospace;
-  color: #2563eb;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  color: #0E6A4E;
   font-weight: 600;
 }
 
 .name-text {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .privacy-badge {
   font-size: 10px;
-  color: #059669;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  padding: 1px 6px;
+  color: #0E6A4E;
+  background: #F3F8F5;
+  padding: 1px 7px;
   border-radius: 4px;
 }
 
 .font-bold {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .revoke-box {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  padding: 8px 10px;
-  border-radius: 6px;
-  margin: 6px 0;
+  background: #FAEDEB;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+  border-bottom: none;
 }
 
 .text-danger {
-  color: #dc2626;
+  color: #B23B33;
 }
 
 .time-item {
@@ -413,18 +420,18 @@ const handleBack = () => {
 
 .time-item .item-label,
 .time-item .item-value {
-  color: #94a3b8;
+  color: #A2A8B0;
 }
 
 .card-footer {
-  background: #f8fafc;
-  padding: 10px 16px;
+  background: #FAF9F6;
+  padding: 12px 16px;
   text-align: center;
-  border-top: 1px solid #f1f5f9;
 }
 
 .footer-note {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 10px;
+  color: #B4B9C0;
+  letter-spacing: 0.5px;
 }
 </style>

@@ -279,20 +279,20 @@ onLoad((query: any) => {
 
 <template>
   <view class="gift-detail-page">
-    <!-- 顶部大图展示 -->
+    <!-- 顶部大图 -->
     <view class="hero-image-box">
       <image
         v-if="gift?.image"
         :src="resolveImageUrl(gift.image)"
-        mode="aspectFit"
+        mode="aspectFill"
         class="hero-img"
       />
       <view v-else class="hero-placeholder">
-        <app-icon name="gift" :size="64" color="#cbd5e1" stroke-width="1.6" />
+        <app-icon name="gift" :size="72" color="#B4B9C0" stroke-width="1.3" />
       </view>
     </view>
 
-    <!-- 详情卡片内容 -->
+    <!-- 详情内容 -->
     <view v-if="gift" class="content-wrap">
       <!-- 基础分值与标题 -->
       <view class="detail-card">
@@ -303,81 +303,85 @@ onLoad((query: any) => {
         <view class="detail-title">{{ gift.name }}</view>
         <view class="meta-row">
           <text class="stock-info">
-            库存剩余：<text class="stock-val">{{ gift.stock }}</text> 件
+            库存 <text class="stock-val">{{ gift.stock }}</text> 件
           </text>
-          <view class="tag-pill">线下自提 · 库存实时校验</view>
+          <text class="meta-tag">线下自提 · 实时校验</text>
         </view>
         <view v-if="gift.description" class="gift-desc">
           {{ gift.description }}
         </view>
       </view>
 
-      <!-- 数量步进控制 -->
+      <!-- 数量步进 -->
       <view class="detail-card">
         <view class="stepper-row">
           <view>
             <view class="stepper-title">兑换数量</view>
-            <view class="stepper-sub">每单限兑 5 件 · 扣减可用积分</view>
+            <view class="stepper-sub">每单限兑 5 件</view>
           </view>
           <view class="stepper-box">
-            <button class="step-btn" :disabled="quantity <= 1" @click="adjustQty(-1)">-</button>
+            <view class="step-btn" :class="{ disabled: quantity <= 1 }" @click="adjustQty(-1)">−</view>
             <text class="step-val">{{ quantity }}</text>
-            <button class="step-btn" :disabled="quantity >= Math.min(gift.stock, 5)" @click="adjustQty(1)">+</button>
+            <view class="step-btn" :class="{ disabled: quantity >= Math.min(gift.stock, 5) }" @click="adjustQty(1)">+</view>
           </view>
         </view>
 
         <view class="balance-calc-bar">
-          <text>当前可用余额: <text class="font-bold">{{ currentPoints }}</text> 积分</text>
-          <text>
-            扣除后剩余:
-            <text :class="['font-bold', afterBalance >= 0 ? 'text-success' : 'text-danger']">
+          <view class="calc-cell">
+            <text class="calc-label">当前可用</text>
+            <text class="calc-value">{{ currentPoints }}</text>
+          </view>
+          <view class="calc-divider" />
+          <view class="calc-cell">
+            <text class="calc-label">扣除后剩余</text>
+            <text :class="['calc-value', afterBalance >= 0 ? 'text-success' : 'text-danger']">
               {{ afterBalance }}
-            </text> 积分
-          </text>
+            </text>
+          </view>
         </view>
       </view>
 
       <!-- 提货核验信息 -->
       <view class="detail-card">
         <view class="section-header-row">
-          <text class="notice-title">提货核验信息</text>
+          <text class="card-title">提货核验信息</text>
           <text v-if="receiverName && receiverPhone" class="tag-auto">已匹配学籍档案</text>
         </view>
         <view class="delivery-form">
           <view class="form-row">
             <text class="form-label">提货姓名</text>
-            <input class="form-input" v-model="receiverName" placeholder="提货人姓名" />
+            <input class="form-input" v-model="receiverName" placeholder="提货人姓名" placeholder-class="input-placeholder" />
           </view>
           <view class="form-row">
             <text class="form-label">联系电话</text>
-            <input class="form-input" v-model="receiverPhone" type="number" placeholder="现场核销联系电话" />
+            <input class="form-input" v-model="receiverPhone" type="number" placeholder="现场核销联系电话" placeholder-class="input-placeholder" />
           </view>
           <view class="form-row">
             <text class="form-label">自提地点</text>
-            <input class="form-input" v-model="receiverAddress" placeholder="自提服务点" />
+            <input class="form-input" v-model="receiverAddress" placeholder="自提服务点" placeholder-class="input-placeholder" />
           </view>
         </view>
       </view>
 
-      <!-- 提货与履约须知 -->
+      <!-- 提货须知 -->
       <view class="detail-card">
-        <view class="notice-title">提货与履约须知</view>
+        <text class="card-title">提货与履约须知</text>
         <view class="notice-list">
-          <view class="notice-item">• <text class="item-bold">自提地点：</text>大学生活动中心一楼 102 创客服务台</view>
-          <view class="notice-item">• <text class="item-bold">开放时间：</text>周一至周五 09:00 - 17:30</view>
-          <view class="notice-item">• <text class="item-bold">核销流程：</text>兑换成功将生成专属提货码，出示给现场管理员核验核销。</view>
-          <view class="notice-item">• <text class="item-bold">提货时效：</text>提货有效期为 <text class="text-danger item-bold">24 小时（1天）</text>，逾期未提货系统将自动关单并全额原路退还积分。</view>
-          <view class="notice-item">• <text class="item-bold">退单政策：</text>核销前可在「我的订单」随时自主取消，积分即时原路退回。</view>
+          <view class="notice-item"><text class="item-bold">自提地点</text>大学生活动中心一楼 102 创客服务台</view>
+          <view class="notice-item"><text class="item-bold">开放时间</text>周一至周五 09:00 – 17:30</view>
+          <view class="notice-item"><text class="item-bold">核销方式</text>兑换成功后生成专属提货码，出示给现场管理员核验。</view>
+          <view class="notice-item"><text class="item-bold">提货时效</text>获取后 <text class="text-danger item-bold">24 小时内</text> 提货，逾期自动关单并全额退还积分。</view>
+          <view class="notice-item"><text class="item-bold">退单政策</text>核销前可在「兑换订单」自主取消，积分即时退回。</view>
         </view>
       </view>
     </view>
 
-    <!-- 底部固定兑换条 -->
+    <!-- 底部兑换条 -->
     <view v-if="gift" class="fixed-bottom-bar">
       <view class="cost-summary">
-        <view class="cost-label">合计所需积分</view>
+        <view class="cost-label">合计</view>
         <view class="cost-number">
-          {{ totalCost }} <text class="cost-unit">积分</text>
+          {{ totalCost }}<text class="cost-unit">积分</text>
         </view>
       </view>
       <button
@@ -389,25 +393,25 @@ onLoad((query: any) => {
           gift.stock <= 0
             ? '已兑罄'
             : currentPoints < totalCost
-            ? '可用积分不足'
+            ? '积分不足'
             : submitting
-            ? '排队落库中...'
-            : '立即确认兑换'
+            ? '排队处理中...'
+            : '确认兑换'
         }}
       </button>
     </view>
 
-    <!-- 兑换成功凭证弹窗 -->
+    <!-- 兑换成功弹窗 -->
     <view v-if="showSuccessModal" class="modal-mask">
       <view class="modal-card">
         <view class="success-icon-box">
-          <text class="success-icon">✓</text>
+          <app-icon name="check-circle" :size="56" color="#0E6A4E" stroke-width="1.6" />
         </view>
         <view class="success-title">兑换成功</view>
-        <view class="success-sub">请凭下方提货码至大活 102 室现场核销领取</view>
+        <view class="success-sub">请凭下方提货码至大活 102 室核销领取</view>
 
         <view class="pickup-code-display">
-          {{ exchangeResult?.pickupCode || '待生成提货凭证' }}
+          {{ exchangeResult?.pickupCode || '待生成' }}
         </view>
 
         <view class="modal-btns">
@@ -422,17 +426,21 @@ onLoad((query: any) => {
 <style scoped>
 .gift-detail-page {
   min-height: 100vh;
-  background-color: #f5f6f8;
-  padding-bottom: 140rpx;
+  background-color: #F5F3EE;
+  padding: 24rpx 0 calc(160rpx + env(safe-area-inset-bottom, 0px));
 }
 
+/* ============ 顶部大图 ============ */
 .hero-image-box {
-  height: 420rpx;
-  background: #f8fafc;
+  height: 440rpx;
+  margin: 0 32rpx;
+  background-color: #F7F5F0;
+  border: 1rpx solid #ECE9E2;
+  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1rpx solid #e2e8f0;
+  overflow: hidden;
 }
 
 .hero-img {
@@ -446,86 +454,85 @@ onLoad((query: any) => {
   justify-content: center;
 }
 
-.placeholder-icon {
-  font-size: 140rpx;
-  opacity: 0.85;
-}
-
+/* ============ 内容卡片 ============ */
 .content-wrap {
-  padding: 24rpx 32rpx;
+  padding: 20rpx 32rpx 0;
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
+  gap: 20rpx;
 }
 
 .detail-card {
-  background: #ffffff;
-  border-radius: 16rpx;
-  border: 1rpx solid #e2e8f0;
-  padding: 28rpx 32rpx;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.02);
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
+  padding: 30rpx 30rpx 28rpx;
 }
 
 .points-row {
   display: flex;
   align-items: baseline;
   gap: 8rpx;
-  color: #f59e0b;
 }
 
 .unit-points {
-  font-size: 48rpx;
+  font-size: 52rpx;
   font-weight: 700;
+  color: #A06A17;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1rpx;
 }
 
 .unit-text {
-  font-size: 24rpx;
-  color: #64748b;
+  font-size: 22rpx;
+  color: #9AA1AB;
 }
 
 .detail-title {
-  font-size: 32rpx;
+  font-size: 33rpx;
   font-weight: 600;
-  color: #1e293b;
-  margin: 16rpx 0 12rpx;
-  line-height: 1.4;
+  color: #1D2129;
+  margin: 18rpx 0 14rpx;
+  line-height: 1.45;
 }
 
 .meta-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 24rpx;
-  color: #64748b;
+  font-size: 23rpx;
+  color: #8A9099;
 }
 
 .stock-info {
-  color: #475569;
+  color: #7A818B;
 }
 
 .stock-val {
   font-weight: 600;
-  color: #1e293b;
+  color: #1D2129;
+  font-variant-numeric: tabular-nums;
 }
 
-.tag-pill {
-  font-size: 22rpx;
-  color: #2563eb;
-  background: #eff6ff;
-  border-radius: 20rpx;
-  padding: 4rpx 16rpx;
+.meta-tag {
+  font-size: 21rpx;
+  color: #0E6A4E;
+  background-color: #E4F0EB;
+  border-radius: 8rpx;
+  padding: 3rpx 12rpx;
 }
 
 .gift-desc {
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #f2f6fc;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F1EEE7;
   font-size: 24rpx;
-  color: #475569;
-  line-height: 1.5;
+  color: #6B7280;
+  line-height: 1.65;
 }
 
+/* ============ 数量步进 ============ */
 .stepper-row {
   display: flex;
   justify-content: space-between;
@@ -535,81 +542,96 @@ onLoad((query: any) => {
 .stepper-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #1e293b;
+  color: #1D2129;
 }
 
 .stepper-sub {
-  font-size: 22rpx;
-  color: #64748b;
+  font-size: 21rpx;
+  color: #9AA1AB;
   margin-top: 4rpx;
 }
 
 .stepper-box {
   display: inline-flex;
   align-items: center;
-  border: 1rpx solid #e2e8f0;
-  border-radius: 8rpx;
-  overflow: hidden;
-  background: #ffffff;
+  gap: 4rpx;
 }
 
 .step-btn {
   width: 64rpx;
   height: 64rpx;
-  line-height: 60rpx;
-  background: #f8fafc;
-  border: none;
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #475569;
+  background-color: #F5F3EE;
+  border-radius: 14rpx;
+  font-size: 34rpx;
+  font-weight: 500;
+  color: #1D2129;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  margin: 0;
+  line-height: 1;
 }
 
-.step-btn[disabled] {
-  color: #cbd5e1;
+.step-btn:active {
+  background-color: #EAE7DF;
+}
+
+.step-btn.disabled {
+  color: #C3C8CF;
 }
 
 .step-val {
-  width: 80rpx;
+  width: 78rpx;
   text-align: center;
-  font-size: 28rpx;
+  font-size: 30rpx;
   font-weight: 600;
-  color: #1e293b;
+  color: #1D2129;
+  font-variant-numeric: tabular-nums;
 }
 
 .balance-calc-bar {
-  background: #f8fafc;
-  border-radius: 8rpx;
-  padding: 16rpx 24rpx;
-  margin-top: 24rpx;
-  font-size: 24rpx;
-  color: #475569;
+  background-color: #FAF9F6;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-top: 26rpx;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
 }
 
-.font-bold {
+.calc-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.calc-label {
+  font-size: 20rpx;
+  color: #9AA1AB;
+}
+
+.calc-value {
+  font-size: 28rpx;
   font-weight: 600;
+  color: #1D2129;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background-color: #E9E5DC;
+  margin: 0 24rpx;
 }
 
 .text-success {
-  color: #10b981;
+  color: #0E6A4E;
 }
 
 .text-danger {
-  color: #ef4444;
+  color: #B23B33;
 }
 
-.notice-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #1e293b;
-}
-
+/* ============ 提货信息 ============ */
 .section-header-row {
   display: flex;
   justify-content: space-between;
@@ -617,114 +639,159 @@ onLoad((query: any) => {
   margin-bottom: 20rpx;
 }
 
+.card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1D2129;
+}
+
 .tag-auto {
-  font-size: 20rpx;
-  color: #10b981;
-  background-color: #ecfdf5;
-  padding: 4rpx 14rpx;
-  border-radius: 20rpx;
+  font-size: 19rpx;
+  color: #0E6A4E;
+  background-color: #E4F0EB;
+  padding: 3rpx 12rpx;
+  border-radius: 8rpx;
 }
 
 .delivery-form {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 14rpx;
 }
 
 .form-row {
   display: flex;
   align-items: center;
-  background: #f8fafc;
-  padding: 16rpx 20rpx;
-  border-radius: 12rpx;
-  border: 1rpx solid #e2e8f0;
+  background-color: #FAF9F6;
+  padding: 0 22rpx;
+  border-radius: 14rpx;
+  height: 84rpx;
 }
 
 .form-label {
-  width: 160rpx;
+  width: 140rpx;
   font-size: 24rpx;
-  color: #475569;
-  font-weight: 500;
+  color: #7A818B;
+  flex-shrink: 0;
 }
 
 .form-input {
   flex: 1;
   font-size: 26rpx;
-  color: #1e293b;
+  color: #1D2129;
+  height: 100%;
 }
 
+.input-placeholder {
+  color: #B4B9C0;
+}
+
+/* ============ 须知 ============ */
 .notice-list {
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
-  font-size: 24rpx;
-  color: #475569;
-  line-height: 1.6;
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.notice-item {
+  font-size: 23rpx;
+  color: #6B7280;
+  line-height: 1.65;
+  padding-left: 24rpx;
+  position: relative;
+}
+
+.notice-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background-color: #D5D0C4;
 }
 
 .item-bold {
   font-weight: 600;
-  color: #1e293b;
+  color: #4A5058;
+  margin-right: 12rpx;
 }
 
+/* ============ 底部兑换条 ============ */
 .fixed-bottom-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: #ffffff;
-  padding: 16rpx 32rpx;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+  background-color: #FFFFFF;
+  padding: 18rpx 32rpx calc(18rpx + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -6rpx 24rpx rgba(29, 33, 41, 0.06);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1rpx solid #e2e8f0;
+  border-top: 1rpx solid #ECE9E2;
   z-index: 100;
 }
 
 .cost-summary {
   display: flex;
   flex-direction: column;
+  gap: 2rpx;
 }
 
 .cost-label {
-  font-size: 22rpx;
-  color: #64748b;
+  font-size: 20rpx;
+  color: #9AA1AB;
 }
 
 .cost-number {
-  font-size: 36rpx;
+  font-size: 38rpx;
   font-weight: 700;
-  color: #f59e0b;
+  color: #A06A17;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .cost-unit {
-  font-size: 24rpx;
-  font-weight: normal;
-  color: #64748b;
+  font-size: 21rpx;
+  font-weight: 400;
+  color: #9AA1AB;
+  margin-left: 6rpx;
 }
 
 .exchange-submit-btn {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
-  border-radius: 40rpx;
-  padding: 0 44rpx;
-  height: 80rpx;
-  line-height: 80rpx;
+  border-radius: 999rpx;
+  padding: 0 56rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  margin: 0;
   border: none;
 }
 
-.exchange-submit-btn[disabled] {
-  background-color: #cbd5e1;
-  color: #ffffff;
+.exchange-submit-btn::after {
+  border: none;
 }
 
+.exchange-submit-btn:active {
+  background-color: #0B563F;
+}
+
+.exchange-submit-btn[disabled] {
+  background-color: #D8D4CA;
+  color: #FFFFFF;
+}
+
+/* ============ 成功弹窗 ============ */
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(17, 20, 24, 0.55);
   z-index: 500;
   display: flex;
   align-items: center;
@@ -733,56 +800,49 @@ onLoad((query: any) => {
 }
 
 .modal-card {
-  background: #ffffff;
-  border-radius: 16rpx;
+  background: #FFFFFF;
+  border-radius: 28rpx;
   padding: 48rpx 40rpx 40rpx;
   width: 100%;
   max-width: 600rpx;
   text-align: center;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
 }
 
 .success-icon-box {
-  width: 88rpx;
-  height: 88rpx;
+  width: 108rpx;
+  height: 108rpx;
   border-radius: 50%;
-  background: #ecfdf5;
-  color: #10b981;
+  background-color: #E4F0EB;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16rpx;
-}
-
-.success-icon {
-  font-size: 48rpx;
-  font-weight: bold;
+  margin-bottom: 20rpx;
 }
 
 .success-title {
-  font-size: 34rpx;
+  font-size: 36rpx;
   font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 8rpx;
+  color: #1D2129;
+  margin-bottom: 10rpx;
 }
 
 .success-sub {
-  font-size: 24rpx;
-  color: #64748b;
-  line-height: 1.4;
+  font-size: 23rpx;
+  color: #8A9099;
+  line-height: 1.5;
 }
 
 .pickup-code-display {
-  font-family: monospace;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
   font-size: 48rpx;
-  letter-spacing: 6rpx;
+  letter-spacing: 8rpx;
   font-weight: 700;
-  color: #2563eb;
-  background: #eff6ff;
-  border: 2rpx dashed #b3d8ff;
-  border-radius: 8rpx;
-  padding: 20rpx;
-  margin: 28rpx 0 36rpx;
+  color: #0E6A4E;
+  background-color: #F3F8F5;
+  border: 2rpx dashed #A9C8BC;
+  border-radius: 14rpx;
+  padding: 24rpx;
+  margin: 30rpx 0 36rpx;
 }
 
 .modal-btns {
@@ -792,21 +852,25 @@ onLoad((query: any) => {
 
 .modal-btn {
   flex: 1;
-  height: 72rpx;
-  line-height: 72rpx;
-  font-size: 26rpx;
-  border-radius: 36rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  font-size: 27rpx;
+  border-radius: 16rpx;
+  margin: 0;
+}
+
+.modal-btn::after {
+  border: none;
 }
 
 .modal-btn.outline {
-  background: #f8fafc;
-  color: #475569;
-  border: 1rpx solid #e2e8f0;
+  background: #F5F3EE;
+  color: #4A5058;
 }
 
 .modal-btn.primary {
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
+  background: #0E6A4E;
+  color: #FFFFFF;
+  font-weight: 600;
 }
 </style>

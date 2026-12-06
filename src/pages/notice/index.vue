@@ -143,7 +143,7 @@ const handleMarkAllRead = async () => {
   uni.showModal({
     title: '全部已读确认',
     content: `确定将当前所有未读通知标记为已读吗？`,
-    confirmColor: '#2563eb',
+    confirmColor: '#0E6A4E',
     success: async (res) => {
       if (res.confirm) {
         uni.showLoading({ title: '正在处理...' })
@@ -248,10 +248,10 @@ const getActionBtnText = (item: SysNoticeVO): string => {
     item.type === 'new_activity' ||
     item.type === 'waitlist_promoted'
   ) {
-    return '前往查看活动'
+    return '查看活动'
   }
   if (item.type.startsWith('gift_')) {
-    return '查看提货核销码'
+    return '查看提货码'
   }
   if (item.type.includes('points')) {
     return '查看积分账单'
@@ -328,20 +328,19 @@ onReachBottom(() => {
 
 <template>
   <view class="notice-center-page">
-    <!-- 顶部状态栏与分类横滑栏 (吸顶) -->
+    <!-- 顶部分类栏 -->
     <view class="top-nav-bar">
-      <!-- 横滑分类标签（外层加右侧渐隐，提示可横向滑动） -->
       <view class="tab-scroll-outer">
         <scroll-view class="tab-scroll-wrap" scroll-x :show-scrollbar="false">
-          <view class="tab-pill-group">
+          <view class="tab-track">
             <view
               v-for="tab in TAB_OPTIONS"
               :key="tab.key"
-              class="tab-pill"
+              class="tab-tab"
               :class="{ active: activeTab === tab.key }"
               @click="switchTab(tab.key)"
             >
-              <text class="tab-text">{{ tab.name }}</text>
+              <text>{{ tab.name }}</text>
               <text
                 v-if="tab.key === 'unread' && unreadCount > 0"
                 class="tab-badge"
@@ -353,15 +352,12 @@ onReachBottom(() => {
         </scroll-view>
       </view>
 
-      <!-- 右侧操作栏：全部已读（无未读时点击会得到提示，故不置灰） -->
       <view class="action-bar-right" @click="handleMarkAllRead">
-        <text class="action-btn-text">
-          全部已读
-        </text>
+        <text class="action-btn-text">全部已读</text>
       </view>
     </view>
 
-    <!-- 消息列表主体内容 -->
+    <!-- 消息列表 -->
     <view class="notice-list-container">
       <view
         v-for="item in filteredNoticeList"
@@ -372,38 +368,32 @@ onReachBottom(() => {
       >
         <view class="card-header">
           <view class="header-left">
-            <view v-if="item.isRead === 0" class="pulse-dot"></view>
-            <view class="type-tag" :class="getTypeConfig(item.type).badgeClass">
-              <view class="type-icon"><app-icon :name="getTypeConfig(item.type).icon" :size="30" /></view>
+            <view v-if="item.isRead === 0" class="unread-dot"></view>
+            <view class="type-tag">
+              <app-icon :name="getTypeConfig(item.type).icon" :size="26" color="#A2A8B0" />
               <text class="type-name">{{ item.typeName || getTypeConfig(item.type).label }}</text>
             </view>
-            <text class="notice-title">{{ item.title }}</text>
+            <text class="notice-time">{{ formatTime(item.createTime) }}</text>
           </view>
-          <text class="notice-time">{{ formatTime(item.createTime) }}</text>
         </view>
 
-        <view class="notice-body">
-          {{ item.content }}
-        </view>
+        <view class="notice-title" :class="{ strong: item.isRead === 0 }">{{ item.title }}</view>
+        <view class="notice-body">{{ item.content }}</view>
 
         <view class="card-footer">
-          <view class="footer-status">
-            <text v-if="item.isRead === 0" class="status-tip unread">● 未读通知</text>
-            <text v-else class="status-tip read">已读</text>
-          </view>
+          <text v-if="item.isRead === 0" class="status-tip unread">未读</text>
+          <text v-else class="status-tip read">已读</text>
 
           <view class="footer-actions">
-            <!-- 业务直达按钮 -->
             <view
               v-if="getActionBtnText(item)"
               class="action-link-btn"
               @click.stop="handleActionJump(item)"
             >
               <text class="action-link-text">{{ getActionBtnText(item) }}</text>
-              <text class="action-link-arrow">&gt;</text>
+              <app-icon name="chevron-right" :size="20" color="#0E6A4E" />
             </view>
 
-            <!-- 删除按钮 -->
             <view class="delete-btn" @click.stop="handleDeleteNotice(item)">
               <text class="delete-text">删除</text>
             </view>
@@ -415,37 +405,27 @@ onReachBottom(() => {
       <app-empty
         v-if="!loading && filteredNoticeList.length === 0"
         icon="bell"
-        :title="activeTab === 'unread' ? '暂无未读通知' : '暂无相关系统通知'"
-        desc="活动报名、现场打卡、积分变动与礼品提货动态将第一时间在此送达"
+        :title="activeTab === 'unread' ? '暂无未读通知' : '暂无通知'"
+        desc="活动报名、打卡、积分与提货动态将在这里送达"
       />
 
-      <!-- 底部分页加载提示 -->
       <view v-if="filteredNoticeList.length > 0" class="loading-footer">
-        <text v-if="loading" class="loading-text">正在加载更多通知...</text>
+        <text v-if="loading" class="loading-text">正在加载...</text>
         <text v-else-if="!hasMore" class="loading-text">已加载全部通知</text>
       </view>
     </view>
 
-    <!-- 消息详情与联动弹窗 -->
+    <!-- 通知详情弹窗 -->
     <view v-if="detailModalVisible && detailNotice" class="modal-mask" @click="detailModalVisible = false">
       <view class="modal-card" @click.stop>
         <view class="modal-header">
-          <view class="modal-title-box">
-            <text class="modal-type-tag" :class="getTypeConfig(detailNotice.type).badgeClass">
-              {{ detailNotice.typeName || getTypeConfig(detailNotice.type).label }}
-            </text>
-            <text class="modal-title">{{ detailNotice.title }}</text>
-          </view>
-          <view class="modal-close" @click="detailModalVisible = false">✕</view>
+          <text class="modal-type">{{ detailNotice.typeName || getTypeConfig(detailNotice.type).label }}</text>
+          <text class="modal-close-x" @click="detailModalVisible = false">×</text>
         </view>
+        <text class="modal-title">{{ detailNotice.title }}</text>
+        <text class="modal-time">{{ detailNotice.createTime?.replace('T', ' ').substring(0, 16) }}</text>
 
-        <view class="modal-time-bar">
-          <text class="modal-time">{{ detailNotice.createTime?.replace('T', ' ').substring(0, 19) }}</text>
-        </view>
-
-        <view class="modal-content">
-          {{ detailNotice.content }}
-        </view>
+        <view class="modal-content">{{ detailNotice.content }}</view>
 
         <view class="modal-footer">
           <button
@@ -467,21 +447,20 @@ onReachBottom(() => {
 <style scoped>
 .notice-center-page {
   min-height: 100vh;
-  background-color: #f4f6fa;
+  background-color: #F5F3EE;
   padding-bottom: 50rpx;
 }
 
-/* 顶部吸顶导航栏 */
+/* ============ 顶部导航 ============ */
 .top-nav-bar {
   position: sticky;
-  top: 0;
+  top: var(--window-top, 0);
   z-index: 60;
-  background-color: #ffffff;
-  padding: 16rpx 28rpx;
+  background-color: #F5F3EE;
+  padding: 4rpx 32rpx 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
 }
 
 .tab-scroll-outer {
@@ -490,106 +469,104 @@ onReachBottom(() => {
   min-width: 0;
   margin-right: 20rpx;
 }
+
 .tab-scroll-outer::after {
   content: '';
   position: absolute;
   right: 0;
   top: 0;
   bottom: 0;
-  width: 48rpx;
-  background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff);
+  width: 40rpx;
+  background: linear-gradient(to right, rgba(245, 243, 238, 0), #F5F3EE);
   pointer-events: none;
 }
+
 .tab-scroll-wrap {
   white-space: nowrap;
 }
 
-.tab-pill-group {
+.tab-track {
   display: inline-flex;
-  background-color: #f0f2f5;
-  border-radius: 40rpx;
-  padding: 6rpx;
-  gap: 4rpx;
+  gap: 40rpx;
+  padding-right: 40rpx;
 }
 
-.tab-pill {
+.tab-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8rpx;
-  padding: 10rpx 26rpx;
-  border-radius: 32rpx;
-  font-size: 26rpx;
-  color: #64748b;
-  transition: all 0.25s ease;
+  gap: 6rpx;
+  padding: 14rpx 0 18rpx;
+  font-size: 27rpx;
+  color: #7A818B;
+  font-weight: 500;
 }
 
-.tab-pill.active {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 4rpx 12rpx rgba(37, 99, 235, 0.25);
+.tab-tab.active {
+  color: #1D2129;
+  font-weight: 700;
+}
+
+.tab-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4rpx;
+  width: 32rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background-color: #0E6A4E;
 }
 
 .tab-badge {
-  background-color: #ef4444;
-  color: #ffffff;
-  font-size: 20rpx;
-  padding: 0 8rpx;
-  min-width: 28rpx;
-  height: 28rpx;
-  line-height: 28rpx;
-  border-radius: 14rpx;
-  text-align: center;
-  font-weight: bold;
-}
-
-.tab-pill.active .tab-badge {
-  background-color: #ffffff;
-  color: #ef4444;
+  color: #0E6A4E;
+  font-size: 19rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .action-bar-right {
   flex-shrink: 0;
-  padding: 8rpx 12rpx;
+  padding: 8rpx 0;
 }
 
 .action-btn-text {
-  font-size: 26rpx;
-  color: #2563eb;
-  font-weight: 600;
+  font-size: 24rpx;
+  color: #7A818B;
 }
 
-/* 消息列表主体 */
+.action-btn-text:active {
+  color: #0E6A4E;
+}
+
+/* ============ 消息列表 ============ */
 .notice-list-container {
-  padding: 24rpx 28rpx;
+  padding: 12rpx 32rpx;
 }
 
 .notice-card {
-  position: relative;
-  background-color: #ffffff;
-  border-radius: 20rpx;
-  padding: 26rpx 28rpx;
-  margin-bottom: 22rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
-  border: 1px solid #f1f5f9;
-  transition: all 0.25s ease;
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
+  padding: 26rpx 28rpx 20rpx;
+  margin-bottom: 20rpx;
+  transition: transform 0.15s ease;
 }
 
 .notice-card:active {
-  transform: scale(0.99);
+  transform: scale(0.994);
 }
 
 .notice-card.unread {
-  border-left: 8rpx solid #3b82f6;
-  background-color: #ffffff;
+  border-color: #DCE9E3;
 }
 
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14rpx;
+  margin-bottom: 12rpx;
 }
 
 .header-left {
@@ -597,96 +574,57 @@ onReachBottom(() => {
   align-items: center;
   gap: 12rpx;
   flex: 1;
-  overflow: hidden;
+  min-width: 0;
 }
 
-.pulse-dot {
-  width: 14rpx;
-  height: 14rpx;
+.unread-dot {
+  width: 12rpx;
+  height: 12rpx;
   border-radius: 50%;
-  background-color: #3b82f6;
+  background-color: #0E6A4E;
   flex-shrink: 0;
-  box-shadow: 0 0 8rpx rgba(59, 130, 246, 0.7);
-  animation: pulseDot 1.8s infinite;
-}
-
-@keyframes pulseDot {
-  0% { transform: scale(0.95); opacity: 0.8; }
-  50% { transform: scale(1.3); opacity: 1; }
-  100% { transform: scale(0.95); opacity: 0.8; }
 }
 
 .type-tag {
   display: inline-flex;
   align-items: center;
   gap: 6rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 8rpx;
-  font-size: 22rpx;
-  font-weight: 600;
   flex-shrink: 0;
 }
 
-.type-icon {
-  font-size: 22rpx;
-  line-height: 1;
-}
-
 .type-name {
-  line-height: 1;
+  font-size: 21rpx;
+  color: #8A9099;
 }
 
-.badge-blue {
-  background-color: #eff6ff;
-  color: #2563eb;
-}
-
-.badge-green {
-  background-color: #ecfdf5;
-  color: #059669;
-}
-
-.badge-orange {
-  background-color: #fffbeb;
-  color: #d97706;
-}
-
-.badge-purple {
-  background-color: #f5f3ff;
-  color: #7c3aed;
-}
-
-.badge-teal {
-  background-color: #f0fdfa;
-  color: #0d9488;
-}
-
-.badge-default {
-  background-color: #f1f5f9;
-  color: #64748b;
+.notice-time {
+  font-size: 20rpx;
+  color: #B4B9C0;
+  flex-shrink: 0;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .notice-title {
   font-size: 28rpx;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: 500;
+  color: #4A5058;
+  line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.notice-time {
-  font-size: 22rpx;
-  color: #94a3b8;
-  flex-shrink: 0;
-  margin-left: 12rpx;
+.notice-title.strong {
+  font-weight: 600;
+  color: #1D2129;
 }
 
 .notice-body {
-  font-size: 26rpx;
-  color: #475569;
-  line-height: 1.55;
-  margin-bottom: 18rpx;
+  font-size: 24rpx;
+  color: #7A818B;
+  line-height: 1.65;
+  margin-top: 8rpx;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -698,83 +636,66 @@ onReachBottom(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #f8fafc;
-  padding-top: 14rpx;
-}
-
-.footer-status {
-  display: flex;
-  align-items: center;
+  border-top: 1rpx solid #F5F2EB;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
 }
 
 .status-tip {
-  font-size: 22rpx;
+  font-size: 20rpx;
 }
 
 .status-tip.unread {
-  color: #3b82f6;
-  font-weight: 600;
+  color: #0E6A4E;
+  font-weight: 500;
 }
 
 .status-tip.read {
-  color: #94a3b8;
+  color: #B4B9C0;
 }
 
 .footer-actions {
   display: flex;
   align-items: center;
-  gap: 20rpx;
+  gap: 24rpx;
 }
 
 .action-link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4rpx;
-  padding: 6rpx 16rpx;
-  background-color: #eff6ff;
-  border-radius: 20rpx;
+  gap: 2rpx;
 }
 
 .action-link-text {
   font-size: 22rpx;
-  color: #2563eb;
-  font-weight: 600;
-}
-
-.action-link-arrow {
-  font-size: 22rpx;
-  color: #2563eb;
+  color: #0E6A4E;
+  font-weight: 500;
 }
 
 .delete-btn {
-  padding: 6rpx 10rpx;
+  padding: 4rpx 0;
 }
 
 .delete-text {
   font-size: 22rpx;
-  color: #94a3b8;
+  color: #B4B9C0;
 }
 
 .delete-text:active {
-  color: #ef4444;
+  color: #B23B33;
 }
-
-/* 空状态 */
-
-
-
 
 .loading-footer {
   text-align: center;
-  padding: 30rpx 0;
+  padding: 28rpx 0;
 }
 
 .loading-text {
-  font-size: 24rpx;
-  color: #94a3b8;
+  font-size: 21rpx;
+  color: #B4B9C0;
 }
 
-/* 详情弹窗 */
+/* ============ 详情弹窗 ============ */
 .modal-mask {
   position: fixed;
   top: 0;
@@ -782,104 +703,99 @@ onReachBottom(() => {
   right: 0;
   bottom: 0;
   z-index: 999;
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: rgba(17, 20, 24, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40rpx;
-  backdrop-filter: blur(4px);
 }
 
 .modal-card {
   width: 100%;
   max-width: 620rpx;
-  background-color: #ffffff;
+  background-color: #FFFFFF;
   border-radius: 28rpx;
   padding: 36rpx;
-  box-shadow: 0 20rpx 50rpx rgba(0, 0, 0, 0.2);
-  animation: modalPop 0.25s ease-out;
-}
-
-@keyframes modalPop {
-  0% { transform: scale(0.9); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
 }
 
 .modal-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 12rpx;
+  margin-bottom: 6rpx;
 }
 
-.modal-title-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-  flex: 1;
+.modal-type {
+  font-size: 21rpx;
+  color: #8A9099;
 }
 
-.modal-type-tag {
-  align-self: flex-start;
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-size: 20rpx;
-  font-weight: 600;
+.modal-close-x {
+  font-size: 44rpx;
+  line-height: 1;
+  color: #B4B9C0;
+  padding: 0 8rpx;
 }
 
 .modal-title {
-  font-size: 32rpx;
+  display: block;
+  font-size: 33rpx;
   font-weight: 700;
-  color: #1e293b;
-  line-height: 1.35;
-}
-
-.modal-close {
-  font-size: 32rpx;
-  color: #94a3b8;
-  padding: 8rpx 14rpx;
-  line-height: 1;
-}
-
-.modal-time-bar {
-  margin-bottom: 24rpx;
+  color: #1D2129;
+  line-height: 1.45;
 }
 
 .modal-time {
-  font-size: 22rpx;
-  color: #94a3b8;
+  display: block;
+  font-size: 21rpx;
+  color: #A2A8B0;
+  margin-top: 10rpx;
 }
 
 .modal-content {
-  font-size: 28rpx;
-  color: #334155;
-  line-height: 1.65;
-  margin-bottom: 36rpx;
+  font-size: 27rpx;
+  color: #4A5058;
+  line-height: 1.7;
+  margin: 24rpx 0 34rpx;
   white-space: pre-wrap;
+  max-height: 50vh;
+  overflow-y: auto;
 }
 
 .modal-footer {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 14rpx;
 }
 
 .modal-btn-primary {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: #ffffff;
-  font-size: 28rpx;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
+  font-size: 27rpx;
   font-weight: 600;
-  border-radius: 40rpx;
-  height: 80rpx;
-  line-height: 80rpx;
+  border-radius: 16rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border: none;
+  margin: 0;
+}
+
+.modal-btn-primary::after {
+  border: none;
 }
 
 .modal-btn-default {
-  background-color: #f1f5f9;
-  color: #475569;
-  font-size: 28rpx;
-  border-radius: 40rpx;
-  height: 80rpx;
-  line-height: 80rpx;
+  background-color: #F5F3EE;
+  color: #4A5058;
+  font-size: 27rpx;
+  border-radius: 16rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border: none;
+  margin: 0;
+}
+
+.modal-btn-default::after {
+  border: none;
 }
 </style>

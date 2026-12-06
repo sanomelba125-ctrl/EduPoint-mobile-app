@@ -84,7 +84,7 @@ onShow(() => {
 
 <template>
   <view class="records-page">
-    <!-- 顶部状态分段器 -->
+    <!-- 状态下划线切换 -->
     <view class="tab-segments">
       <view
         class="tab-item"
@@ -123,7 +123,7 @@ onShow(() => {
       </view>
     </view>
 
-    <!-- 记录卡片列表 -->
+    <!-- 记录列表 -->
     <view class="records-list">
       <view
         v-for="rec in recordList"
@@ -132,15 +132,13 @@ onShow(() => {
         @click="goToDetail(rec.activityId)"
       >
         <view class="record-header">
-          <view class="tag-row">
-            <text class="tag-category">{{ rec.categoryName || '校园活动' }}</text>
-            <text v-if="rec.certificateEnabled" class="tag-cert">证书认证</text>
-          </view>
+          <text class="tag-category">{{ rec.categoryName || '校园活动' }}</text>
           <view class="status-pill" :class="`status-${rec.status}`">
-            <template v-if="rec.status === 1">已正式报名</template>
-            <template v-else-if="rec.status === 2">已完成出勤</template>
-            <template v-else-if="rec.status === 4">{{ rec.queueNumber ? `候补排第${rec.queueNumber}位` : '候补排队中' }}</template>
-            <template v-else>已取消/失效</template>
+            <view class="status-dot" />
+            <template v-if="rec.status === 1">已报名</template>
+            <template v-else-if="rec.status === 2">已完成</template>
+            <template v-else-if="rec.status === 4">{{ rec.queueNumber ? `候补第 ${rec.queueNumber} 位` : '候补中' }}</template>
+            <template v-else>已失效</template>
           </view>
         </view>
 
@@ -169,21 +167,23 @@ onShow(() => {
           </view>
         </view>
 
-        <!-- 打卡时间与获得积分 -->
+        <!-- 打卡记录 -->
         <view v-if="rec.status === 2 && rec.checkinTime" class="checkin-stamp-row">
-          <text class="stamp-text">打卡时间：{{ rec.checkinTime }}</text>
-          <text class="stamp-pts">已入账 +{{ rec.pointsAwarded || rec.points }} 积分</text>
+          <text class="stamp-text">打卡 {{ rec.checkinTime }}</text>
+          <text class="stamp-pts">+{{ rec.pointsAwarded || rec.points }} 积分已入账</text>
         </view>
 
-        <!-- 底部快捷操作条 -->
-        <view class="record-actions" @click.stop>
+        <!-- 底部操作 -->
+        <view
+          v-if="rec.status === 1 || rec.status === 4 || (rec.status === 2 && rec.certificateEnabled)"
+          class="record-actions"
+          @click.stop
+        >
           <view class="action-left">
-            <!-- 已完成/已取消的记录不再重复展示积分（打卡戳与退单说明已表达） -->
-            <text v-if="rec.status === 1 || rec.status === 4" class="points-badge">完成可得 +{{ rec.points }} 积分</text>
+            <text v-if="rec.status === 1 || rec.status === 4" class="points-badge">完成 +{{ rec.points }} 积分</text>
           </view>
 
           <view class="action-right">
-            <!-- 已报名状态 -->
             <template v-if="rec.status === 1">
               <button
                 class="act-btn btn-danger-outline"
@@ -199,7 +199,6 @@ onShow(() => {
               </button>
             </template>
 
-            <!-- 候补中状态 -->
             <template v-else-if="rec.status === 4">
               <button
                 class="act-btn btn-warning-outline"
@@ -209,13 +208,12 @@ onShow(() => {
               </button>
             </template>
 
-            <!-- 已完成状态 -->
             <template v-else-if="rec.status === 2 && rec.certificateEnabled">
               <button
                 class="act-btn btn-success-outline"
                 @click="viewCert(rec.activityId)"
               >
-                查看荣誉证书
+                查看证书
               </button>
             </template>
           </view>
@@ -226,8 +224,8 @@ onShow(() => {
       <app-empty
         v-if="!loading && recordList.length === 0"
         icon="folder"
-        :title="currentTab ? '该分类下暂无活动记录' : '暂无活动记录'"
-        desc="去活动大厅看看正在报名的讲座与志愿项目"
+        :title="currentTab ? '该分类下暂无记录' : '暂无活动记录'"
+        desc="去活动广场看看正在报名的讲座与志愿项目"
       />
     </view>
   </view>
@@ -236,142 +234,121 @@ onShow(() => {
 <style scoped>
 .records-page {
   min-height: 100vh;
-  background-color: #f5f6f8;
+  background-color: #F5F3EE;
   padding-bottom: 40rpx;
 }
 
-/* 顶部分段标签 */
+/* ============ 顶部状态切换 ============ */
 .tab-segments {
   display: flex;
-  background-color: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background-color: #F5F3EE;
   padding: 0 16rpx;
   position: sticky;
-  top: 0;
+  top: var(--window-top, 0);
   z-index: 20;
 }
 
 .tab-item {
   flex: 1;
   text-align: center;
-  height: 84rpx;
-  line-height: 84rpx;
+  height: 88rpx;
+  line-height: 88rpx;
   font-size: 26rpx;
-  color: #475569;
+  color: #7A818B;
   position: relative;
-  transition: all 0.2s;
+  transition: color 0.2s;
 }
 
 .tab-item.active {
-  color: #2563eb;
+  color: #1D2129;
   font-weight: 700;
 }
 
 .tab-item.active::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 24%;
-  right: 24%;
-  height: 4rpx;
-  background-color: #2563eb;
-  border-radius: 2rpx;
+  bottom: 8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32rpx;
+  height: 6rpx;
+  background-color: #0E6A4E;
+  border-radius: 3rpx;
 }
 
-/* 记录列表 */
+/* ============ 记录卡片 ============ */
 .records-list {
-  padding: 20rpx 24rpx;
+  padding: 12rpx 32rpx;
   display: flex;
   flex-direction: column;
   gap: 20rpx;
 }
 
 .record-card {
-  background-color: #ffffff;
-  border-radius: 16rpx;
-  border: 1px solid #e2e8f0;
-  padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.02);
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
+  padding: 26rpx 28rpx 24rpx;
   transition: transform 0.15s ease;
 }
 
 .record-card:active {
-  transform: scale(0.99);
+  transform: scale(0.992);
 }
 
 .record-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14rpx;
-}
-
-.tag-row {
-  display: flex;
-  gap: 10rpx;
+  margin-bottom: 16rpx;
 }
 
 .tag-category {
-  background-color: #eff6ff;
-  color: #2563eb;
-  font-size: 20rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 4rpx;
-  border: 1px solid #d9ecff;
-}
-
-.tag-cert {
-  background-color: #fffbeb;
-  color: #f59e0b;
-  font-size: 20rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 4rpx;
-  border: 1px solid #faecd8;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #0E6A4E;
+  letter-spacing: 1rpx;
 }
 
 .status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
   font-size: 22rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-weight: 500;
+  color: #7A818B;
 }
 
-.status-1 {
-  background-color: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #d9ecff;
+.status-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: #B4B9C0;
 }
 
-.status-2 {
-  background-color: #ecfdf5;
-  color: #10b981;
-  border: 1px solid #c2e7b0;
-}
+.status-1 { color: #0E6A4E; }
+.status-1 .status-dot { background-color: #0E6A4E; }
 
-.status-3 {
-  background-color: #f4f4f5;
-  color: #64748b;
-  border: 1px solid #e9e9eb;
-}
+.status-2 { color: #0E6A4E; }
+.status-2 .status-dot { background-color: #0E6A4E; }
 
-.status-4 {
-  background-color: #fffbeb;
-  color: #f59e0b;
-  border: 1px solid #faecd8;
-}
+.status-3 { color: #9AA1AB; }
+.status-3 .status-dot { background-color: #C3C8CF; }
+
+.status-4 { color: #A06A17; }
+.status-4 .status-dot { background-color: #A06A17; }
 
 .record-body {
   display: flex;
-  gap: 18rpx;
+  gap: 20rpx;
   align-items: flex-start;
-  margin-bottom: 10rpx;
+  margin-bottom: 8rpx;
 }
 
 .cover-thumb {
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 12rpx;
-  background-color: #f2f3f5;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 16rpx;
+  background-color: #F1EFE9;
   flex-shrink: 0;
 }
 
@@ -382,112 +359,117 @@ onShow(() => {
 
 .record-title {
   font-size: 29rpx;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: 600;
+  color: #1D2129;
   margin-bottom: 14rpx;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .record-row {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  font-size: 24rpx;
-  color: #475569;
+  font-size: 23rpx;
+  color: #6B7280;
   margin-bottom: 8rpx;
 }
 
 .row-svg {
-  width: 26rpx;
-  height: 26rpx;
-  fill: #64748b;
+  width: 24rpx;
+  height: 24rpx;
+  fill: #A2A8B0;
   flex-shrink: 0;
 }
 
 .row-text {
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .checkin-stamp-row {
   display: flex;
   justify-content: space-between;
-  background-color: #ecfdf5;
-  border: 1px solid #e1f3d8;
-  border-radius: 8rpx;
-  padding: 10rpx 16rpx;
-  margin: 14rpx 0;
-  font-size: 22rpx;
+  background-color: #F3F8F5;
+  border-radius: 12rpx;
+  padding: 14rpx 20rpx;
+  margin: 16rpx 0 4rpx;
+  font-size: 21rpx;
 }
 
 .stamp-text {
-  color: #529b2e;
+  color: #6B7280;
 }
 
 .stamp-pts {
-  font-weight: 700;
-  color: #10b981;
+  font-weight: 600;
+  color: #0E6A4E;
 }
 
 .record-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 1px solid #f2f3f5;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #F5F2EB;
 }
 
 .points-badge {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #f59e0b;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #A06A17;
 }
 
 .action-right {
   display: flex;
-  gap: 12rpx;
+  gap: 14rpx;
+  margin-left: auto;
 }
 
 .act-btn {
-  height: 58rpx;
-  line-height: 58rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60rpx;
+  line-height: 1;
   font-size: 22rpx;
-  padding: 0 24rpx;
-  border-radius: 29rpx;
+  padding: 0 26rpx;
+  border-radius: 999rpx;
   border: none;
   font-weight: 500;
-  transition: all 0.15s ease;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.act-btn::after {
+  border: none;
 }
 
 .act-btn:active {
-  transform: scale(0.97);
+  opacity: 0.8;
 }
 
 .btn-primary {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
 }
 
 .btn-danger-outline {
-  background-color: #ffffff;
-  border: 1px solid #fbc4c4;
-  color: #ef4444;
+  background-color: #FFFFFF;
+  border: 1rpx solid #E6E2DA;
+  color: #6B7280;
 }
 
 .btn-warning-outline {
-  background-color: #ffffff;
-  border: 1px solid #faecd8;
-  color: #f59e0b;
+  background-color: #FFFFFF;
+  border: 1rpx solid #E6E2DA;
+  color: #A06A17;
 }
 
 .btn-success-outline {
-  background-color: #ecfdf5;
-  border: 1px solid #c2e7b0;
-  color: #10b981;
+  background-color: #F3F8F5;
+  color: #0E6A4E;
 }
-
-/* 空状态 */
-
-
-
 </style>

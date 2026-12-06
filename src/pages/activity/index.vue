@@ -16,7 +16,7 @@ import { getUnreadNoticeCountApi } from '@/api/notice'
 
 // 5 大活动分类
 const CATEGORIES = [
-  { key: 'ALL', name: '全部活动' },
+  { key: 'ALL', name: '全部' },
   { key: 'ACADEMIC', name: '学术科技' },
   { key: 'VOLUNTEER', name: '志愿公益' },
   { key: 'SPORTS', name: '体育竞技' },
@@ -202,9 +202,9 @@ onShow(() => {
 
 <template>
   <view class="hall-container">
-    <!-- 顶部综合操作区：搜索 + 扫码打卡入口 -->
-    <view class="search-top-bar">
-      <view class="search-input-box">
+    <!-- 顶部操作区：搜索 + 通知 + 扫码打卡 -->
+    <view class="top-bar">
+      <view class="search-box">
         <svg class="icon-svg search-icon" viewBox="0 0 24 24">
           <path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/>
         </svg>
@@ -212,7 +212,8 @@ onShow(() => {
           class="search-input"
           type="text"
           :value="searchKeyword"
-          placeholder="搜索学术讲座、志愿公益、体育竞赛..."
+          placeholder="搜索讲座、志愿、竞赛"
+          placeholder-class="search-placeholder"
           @input="handleSearchInput"
         />
         <view v-if="searchKeyword" class="clear-btn" @click="handleClearSearch">
@@ -222,8 +223,7 @@ onShow(() => {
         </view>
       </view>
 
-      <!-- 消息通知快捷铃铛入口 -->
-      <view class="notice-quick-btn" @click="goToNotices">
+      <view class="notice-btn" @click="goToNotices">
         <svg class="icon-svg bell-svg" viewBox="0 0 24 24">
           <path d="M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22M18 16V11C18 7.93 16.37 5.36 13.5 4.68V4C13.5 3.17 12.83 2.5 12 2.5C11.17 2.5 10.5 3.17 10.5 4V4.68C7.64 5.36 6 7.92 6 11V16L4 18V19H20V18L18 16Z"/>
         </svg>
@@ -232,22 +232,22 @@ onShow(() => {
         </view>
       </view>
 
-      <view class="checkin-quick-btn" @click="goToCheckin()">
-        <svg class="icon-svg checkin-svg" viewBox="0 0 24 24">
+      <view class="scan-btn" @click="goToCheckin()">
+        <svg class="icon-svg scan-svg" viewBox="0 0 24 24">
           <path d="M4,4H10V10H4V4M20,4V10H14V4H20M14,15H16V13H14V11H16V13H18V11H20V13H18V15H20V18H18V20H16V18H13V20H11V16H14V15M16,15V18H18V15H16M4,20V14H10V20H4M6,6V8H8V6H6M16,6V8H18V6H16M6,16V18H8V16H6M4,11H6V13H4V11M9,11H13V15H11V13H9V11M11,6H13V10H11V6M2,2V12H12V2H2M2,22H12V12H2V22M22,2H12V12H22V2M22,22V16H18V20H16V22H22Z"/>
         </svg>
-        <text class="qr-text">现场打卡</text>
+        <text class="scan-text">扫码</text>
       </view>
     </view>
 
-    <!-- 分类横滑标签（外层加右侧渐隐，提示可横向滑动，同时避免末位标签被硬切断） -->
-    <view class="category-bar-wrap">
-      <scroll-view class="category-scroll-bar" scroll-x :show-scrollbar="false">
-        <view class="cat-pill-wrap">
+    <!-- 分类下划线切换栏（右侧渐隐提示可横滑） -->
+    <view class="cat-bar">
+      <scroll-view class="cat-scroll" scroll-x :show-scrollbar="false">
+        <view class="cat-track">
           <view
             v-for="cat in CATEGORIES"
             :key="cat.key"
-            class="cat-pill"
+            class="cat-tab"
             :class="{ active: currentCategory === cat.key }"
             @click="handleCategorySelect(cat.key)"
           >
@@ -257,32 +257,36 @@ onShow(() => {
       </scroll-view>
     </view>
 
-    <!-- 大厅功能快速联动条：我的参与记录快捷入口 -->
-    <view class="quick-entry-row">
-      <view class="entry-sub-title">校园活动全景广场</view>
-      <view class="entry-link" @click="goToMyRecords">
-        <text class="link-text">我的活动记录</text>
-        <svg class="icon-svg arrow-svg" viewBox="0 0 24 24">
-          <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/>
-        </svg>
+    <!-- 焦点推荐活动 (深松绿画幅) -->
+    <view
+      v-if="featuredActivity && !searchKeyword && currentCategory === 'ALL'"
+      class="featured-card"
+      @click="goToDetail(featuredActivity.id)"
+    >
+      <view class="featured-top">
+        <text class="featured-eyebrow">
+          {{ featuredActivity.certificateEnabled ? '重点推荐 · 颁发证书' : '本期推荐' }}
+        </text>
+        <view class="featured-points">
+          <text class="fp-plus">+</text>{{ featuredActivity.points }}<text class="fp-unit">积分</text>
+        </view>
+      </view>
+      <view class="featured-title">{{ featuredActivity.title }}</view>
+      <view class="featured-meta">
+        <text>{{ (featuredActivity.startTime || '').slice(5, 16) }}</text>
+        <text class="meta-dot">·</text>
+        <text>{{ featuredActivity.locationName }}</text>
       </view>
     </view>
 
-    <!-- 焦点推荐活动 Banner (高校旗舰深蓝) -->
-    <view
-      v-if="featuredActivity && !searchKeyword && currentCategory === 'ALL'"
-      class="featured-banner"
-      @click="goToDetail(featuredActivity.id)"
-    >
-      <view class="banner-top">
-        <text class="banner-badge">
-          {{ featuredActivity.certificateEnabled ? '重点学术讲座 · 颁发结业证书' : '热门重点推荐' }}
-        </text>
-        <text class="banner-points">+{{ featuredActivity.points }} 积分</text>
-      </view>
-      <view class="banner-title">{{ featuredActivity.title }}</view>
-      <view class="banner-desc">
-        时间：{{ featuredActivity.startTime.slice(5, 16) }} | 地点：{{ featuredActivity.locationName }}
+    <!-- 列表标题行 -->
+    <view class="section-row">
+      <text class="section-title">活动列表</text>
+      <view class="section-link" @click="goToMyRecords">
+        <text>我的记录</text>
+        <svg class="icon-svg arrow-svg" viewBox="0 0 24 24">
+          <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/>
+        </svg>
       </view>
     </view>
 
@@ -296,24 +300,22 @@ onShow(() => {
       >
         <!-- 头部元数据 -->
         <view class="act-top-meta">
-          <view class="tags-left">
-            <text class="tag-badge tag-primary">{{ act.categoryName || '校园活动' }}</text>
-            <text v-if="act.certificateEnabled" class="tag-badge tag-cert">颁发证书</text>
+          <text class="cat-label">{{ act.categoryName || '校园活动' }}</text>
+          <view class="status-tag" :class="`status-${getStatusBadge(act).type}`">
+            <view class="status-dot" />
+            <text>{{ getStatusBadge(act).text }}</text>
           </view>
-          <text class="status-badge" :class="`status-${getStatusBadge(act).type}`">
-            {{ getStatusBadge(act).text }}
-          </text>
         </view>
 
         <!-- 标题 -->
         <view class="act-card-title">{{ act.title }}</view>
 
-        <!-- 时间与地点 (SVG 图标替代 Emoji) -->
+        <!-- 时间与地点 -->
         <view class="act-card-row">
           <svg class="icon-svg row-svg" viewBox="0 0 24 24">
             <path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/>
           </svg>
-          <text class="row-text">{{ act.startTime.slice(5, 16) }} 至 {{ act.endTime.slice(11, 16) }}</text>
+          <text class="row-text">{{ (act.startTime || '').slice(5, 16) }} 至 {{ (act.endTime || '').slice(11, 16) }}</text>
         </view>
         <view class="act-card-row">
           <svg class="icon-svg row-svg" viewBox="0 0 24 24">
@@ -322,24 +324,29 @@ onShow(() => {
           <text class="row-text">{{ act.locationName }}</text>
         </view>
 
-        <!-- 报名进度条 (直观展示当前报名人数/总人数及进度) -->
-        <view class="act-progress-track">
-          <view
-            class="act-progress-fill"
-            :class="{ full: isActivityFull(act) }"
-            :style="{ width: `${getPercent(act.enrolledCount, act.registrationLimit)}%` }"
-          />
-        </view>
-
-        <!-- 底部说明与积分奖励 -->
+        <!-- 底部：名额进度 + 积分奖励 -->
         <view class="act-bottom-info">
-          <view class="enrolled-quota">
-            <text>名额 {{ act.enrolledCount }} / {{ act.registrationLimit }} 人</text>
-            <text v-if="isActivityFull(act) && act.waitlistEnabled" class="waitlist-hint">
-              · 可候补{{ act.waitlistCount ? ` (${act.waitlistCount}人排队)` : '' }}
-            </text>
+          <view class="quota-box">
+            <view class="quota-line">
+              <text class="quota-text">
+                {{ act.registrationLimit > 0 ? `${act.enrolledCount}/${act.registrationLimit} 人` : `已报 ${act.enrolledCount} 人` }}
+              </text>
+              <text v-if="act.registrationLimit <= 0" class="quota-unlimited">不限名额</text>
+              <text v-else-if="isActivityFull(act) && act.waitlistEnabled" class="waitlist-hint">
+                候补 {{ act.waitlistCount || 0 }}
+              </text>
+            </view>
+            <view v-if="act.registrationLimit > 0" class="act-progress-track">
+              <view
+                class="act-progress-fill"
+                :class="{ full: isActivityFull(act) }"
+                :style="{ width: `${getPercent(act.enrolledCount, act.registrationLimit)}%` }"
+              />
+            </view>
           </view>
-          <text class="points-val">+{{ act.points }} 积分</text>
+          <view class="points-val">
+            <text class="points-plus">+</text>{{ act.points }}<text class="points-unit">积分</text>
+          </view>
         </view>
       </view>
 
@@ -347,16 +354,14 @@ onShow(() => {
       <app-empty
         v-if="!loading && activityList.length === 0"
         icon="folder"
-        title="暂无符合条件的校园活动"
-        desc="试试切换上方的分类，或下拉刷新看看新发布的活动"
+        title="暂无符合条件的活动"
+        desc="切换分类，或下拉刷新看看新发布的活动"
       />
     </view>
 
     <!-- 全局悬浮 AI 智能客服入口 -->
     <view class="floating-ai-btn" @click="goToAiChat">
-      <view class="ai-pulse-ring"></view>
-      <app-icon name="bot" :size="44" color="#ffffff" />
-      <text class="ai-btn-label">AI客服</text>
+      <app-icon name="sparkles" :size="40" color="#F6F3EC" stroke-width="1.8" />
     </view>
   </view>
 </template>
@@ -364,11 +369,10 @@ onShow(() => {
 <style scoped>
 .hall-container {
   min-height: 100vh;
-  background-color: #f5f6f8;
+  background-color: #F5F3EE;
   padding-bottom: 40rpx;
 }
 
-/* 基础通用矢量 SVG 规范 */
 .icon-svg {
   width: 32rpx;
   height: 32rpx;
@@ -376,43 +380,47 @@ onShow(() => {
   flex-shrink: 0;
 }
 
-/* 顶部搜索与扫码打卡入口 */
-.search-top-bar {
+/* ============ 顶部操作区 ============ */
+.top-bar {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 16rpx 24rpx;
-  background-color: #ffffff;
-  border-bottom: 1px solid #f0f2f5;
+  padding: 20rpx 32rpx 16rpx;
 }
 
-.search-input-box {
+.search-box {
   flex: 1;
   display: flex;
   align-items: center;
-  background-color: #f4f5f7;
-  border-radius: 36rpx;
-  padding: 0 20rpx;
-  height: 72rpx;
-  transition: all 0.2s ease;
+  background-color: #FFFFFF;
+  border: 1rpx solid #E9E6DF;
+  border-radius: 18rpx;
+  padding: 0 22rpx;
+  height: 76rpx;
+  transition: border-color 0.2s ease;
 }
 
-.search-input-box:focus-within {
-  background-color: #ffffff;
-  box-shadow: 0 0 0 1px #2563eb;
+.search-box:focus-within {
+  border-color: #0E6A4E;
 }
 
 .search-icon {
   width: 28rpx;
   height: 28rpx;
-  margin-right: 12rpx;
-  fill: #64748b;
+  margin-right: 14rpx;
+  fill: #8A9099;
 }
 
 .search-input {
   flex: 1;
   font-size: 26rpx;
-  color: #1e293b;
+  color: #1D2129;
+  height: 100%;
+}
+
+.search-placeholder {
+  color: #A6ABB3;
+  font-size: 25rpx;
 }
 
 .clear-btn {
@@ -426,194 +434,275 @@ onShow(() => {
 .clear-btn .icon-svg {
   width: 24rpx;
   height: 24rpx;
-  fill: #a8abb2;
+  fill: #B0B5BC;
 }
 
-.checkin-quick-btn {
+.notice-btn {
+  position: relative;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 18rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid #E9E6DF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notice-btn:active {
+  background-color: #F1EFE9;
+}
+
+.bell-svg {
+  width: 34rpx;
+  height: 34rpx;
+  fill: #4A5058;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 28rpx;
+  height: 28rpx;
+  line-height: 24rpx;
+  padding: 0 6rpx;
+  background-color: #B23B33;
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 600;
+  border-radius: 14rpx;
+  text-align: center;
+  border: 2rpx solid #F5F3EE;
+}
+
+.scan-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8rpx;
-  background-color: #eff6ff;
-  border: 1px solid #c6e2ff;
-  color: #2563eb;
-  height: 72rpx;
-  padding: 0 24rpx;
-  border-radius: 36rpx;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  background-color: #0E6A4E;
+  height: 76rpx;
+  padding: 0 26rpx;
+  border-radius: 18rpx;
+  flex-shrink: 0;
 }
 
-.checkin-quick-btn:active {
-  transform: scale(0.97);
-  background-color: #d9ecff;
+.scan-btn:active {
+  background-color: #0B563F;
 }
 
-.checkin-svg {
-  width: 28rpx;
-  height: 28rpx;
-  fill: #2563eb;
+.scan-svg {
+  width: 30rpx;
+  height: 30rpx;
+  fill: #FFFFFF;
 }
 
-.qr-text {
+.scan-text {
   font-size: 25rpx;
   font-weight: 600;
+  color: #FFFFFF;
 }
 
-/* 5 大分类横滑标签 */
-.category-bar-wrap {
+/* ============ 分类下划线栏 ============ */
+.cat-bar {
   position: relative;
-  background-color: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background-color: #F5F3EE;
 }
 
-/* 右侧渐隐遮罩：既是"还能继续滑动"的视觉提示，
-   也让末位标签以淡出收尾，而不是被硬生生切掉一半 */
-.category-bar-wrap::after {
+.cat-bar::after {
   content: '';
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 64rpx;
-  background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff 80%);
+  width: 56rpx;
+  background: linear-gradient(to right, rgba(245, 243, 238, 0), #F5F3EE 85%);
   pointer-events: none;
   z-index: 2;
 }
 
-.category-scroll-bar {
-  background-color: transparent;
+.cat-scroll {
   white-space: nowrap;
 }
 
-.cat-pill-wrap {
-  display: flex;
-  padding: 16rpx 24rpx;
-  gap: 16rpx;
+.cat-track {
+  display: inline-flex;
+  padding: 8rpx 56rpx 0 32rpx;
+  gap: 44rpx;
 }
 
-.cat-pill {
-  display: inline-block;
-  padding: 10rpx 24rpx;
-  border-radius: 28rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-  color: #475569;
-  background-color: #f4f4f5;
-  border: 1px solid #e9e9eb;
+.cat-tab {
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  position: relative;
+  padding: 14rpx 0 18rpx;
+  font-size: 27rpx;
+  color: #7A818B;
+  font-weight: 500;
+  transition: color 0.2s ease;
 }
 
-.cat-pill.active {
-  background-color: #2563eb;
-  color: #ffffff;
-  border-color: #2563eb;
-  font-weight: 600;
-  box-shadow: 0 2rpx 8rpx rgba(64, 158, 255, 0.35);
+.cat-tab.active {
+  color: #1D2129;
+  font-weight: 700;
 }
 
-/* 快速入口条 */
-.quick-entry-row {
+.cat-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4rpx;
+  width: 32rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background-color: #0E6A4E;
+}
+
+/* ============ 焦点推荐 ============ */
+.featured-card {
+  margin: 20rpx 32rpx 8rpx;
+  background-color: #0C4B38;
+  border-radius: 24rpx;
+  padding: 30rpx 30rpx 32rpx;
+  color: #F6F3EC;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 右下角的同心圆环装饰：克制地增加一点版画感 */
+.featured-card::after {
+  content: '';
+  position: absolute;
+  right: -70rpx;
+  bottom: -90rpx;
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(246, 243, 236, 0.14);
+  box-shadow: 0 0 0 40rpx rgba(246, 243, 236, 0.04);
+  pointer-events: none;
+}
+
+.featured-card:active {
+  opacity: 0.94;
+}
+
+.featured-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx 24rpx 10rpx;
+  margin-bottom: 18rpx;
 }
 
-.entry-sub-title {
-  font-size: 24rpx;
+.featured-eyebrow {
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: rgba(246, 243, 236, 0.62);
+  font-weight: 500;
+}
+
+.featured-points {
+  font-size: 30rpx;
   font-weight: 700;
-  color: #475569;
+  color: #F0CE93;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-plus {
+  font-size: 24rpx;
+  margin-right: 2rpx;
+}
+
+.fp-unit {
+  font-size: 20rpx;
+  font-weight: 400;
+  margin-left: 6rpx;
+  color: rgba(240, 206, 147, 0.75);
+}
+
+.featured-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.5rpx;
+  margin-bottom: 16rpx;
+  padding-right: 40rpx;
+}
+
+.featured-meta {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 22rpx;
+  color: rgba(246, 243, 236, 0.62);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.featured-meta text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-dot {
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+/* ============ 列表标题行 ============ */
+.section-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26rpx 32rpx 6rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1D2129;
   letter-spacing: 0.5rpx;
 }
 
-.entry-link {
+.section-link {
   display: flex;
   align-items: center;
-  gap: 4rpx;
+  gap: 2rpx;
   font-size: 24rpx;
-  color: #2563eb;
-  font-weight: 500;
+  color: #7A818B;
+}
+
+.section-link:active {
+  color: #0E6A4E;
 }
 
 .arrow-svg {
-  width: 24rpx;
-  height: 24rpx;
-  fill: #2563eb;
+  width: 22rpx;
+  height: 22rpx;
+  fill: currentColor;
 }
 
-/* 焦点活动推荐 Banner (高校严谨深蓝) */
-.featured-banner {
-  margin: 12rpx 24rpx;
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
-  border-radius: 16rpx;
-  padding: 26rpx;
-  color: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(30, 58, 138, 0.28);
-  transition: transform 0.2s ease;
-}
-
-.featured-banner:active {
-  transform: scale(0.99);
-}
-
-.banner-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12rpx;
-}
-
-.banner-badge {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-size: 22rpx;
-  font-weight: 500;
-  letter-spacing: 0.5rpx;
-}
-
-.banner-points {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #fcd34d;
-}
-
-.banner-title {
-  font-size: 32rpx;
-  font-weight: 700;
-  margin-bottom: 8rpx;
-  line-height: 1.35;
-}
-
-.banner-desc {
-  font-size: 23rpx;
-  color: #cbd5e1;
-}
-
-/* 活动卡片列表 */
+/* ============ 活动卡片 ============ */
 .activity-list-wrap {
-  /* 底部留出 180rpx：右下角常驻的 AI 客服悬浮球（fixed，直径 104rpx + 距底 140rpx）
-     会盖住最后一张活动卡片的名额与积分，留白保证卡片能完整滚出遮挡区 */
-  padding: 12rpx 24rpx 180rpx;
+  padding: 14rpx 32rpx 190rpx;
   display: flex;
   flex-direction: column;
   gap: 20rpx;
 }
 
 .act-item-card {
-  background-color: #ffffff;
-  border-radius: 16rpx;
-  border: 1px solid #e2e8f0;
-  padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  background-color: #FFFFFF;
+  border-radius: 22rpx;
+  border: 1rpx solid #ECE9E2;
+  padding: 26rpx 28rpx 24rpx;
+  transition: transform 0.15s ease;
 }
 
 .act-item-card:active {
-  transform: scale(0.99);
-  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.05);
+  transform: scale(0.992);
 }
 
 .act-top-meta {
@@ -623,229 +712,169 @@ onShow(() => {
   margin-bottom: 14rpx;
 }
 
-.tags-left {
+.cat-label {
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #0E6A4E;
+  letter-spacing: 1rpx;
+}
+
+.status-tag {
   display: flex;
-  gap: 10rpx;
-}
-
-.tag-badge {
+  align-items: center;
+  gap: 8rpx;
   font-size: 22rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-weight: 500;
+  color: #7A818B;
 }
 
-.tag-primary {
-  background-color: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #d9ecff;
+.status-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: #B4B9C0;
 }
 
-.tag-cert {
-  background-color: #fffbeb;
-  color: #f59e0b;
-  border: 1px solid #faecd8;
-}
+.status-success .status-dot { background-color: #0E6A4E; }
+.status-success { color: #0E6A4E; }
 
-.status-badge {
-  font-size: 22rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-weight: 500;
-}
+.status-warning .status-dot { background-color: #A06A17; }
+.status-warning { color: #A06A17; }
 
-.status-success {
-  background-color: #ecfdf5;
-  color: #10b981;
-  border: 1px solid #c2e7b0;
-}
+.status-primary .status-dot { background-color: #0E6A4E; }
+.status-primary { color: #0E6A4E; }
 
-.status-warning {
-  background-color: #fffbeb;
-  color: #f59e0b;
-  border: 1px solid #f5dab1;
-}
+.status-info .status-dot { background-color: #9AA1AB; }
+.status-info { color: #7A818B; }
 
-.status-info {
-  background-color: #f4f4f5;
-  color: #64748b;
-  border: 1px solid #e9e9eb;
-}
-
-.status-primary {
-  background-color: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #d9ecff;
-}
+.status-danger .status-dot { background-color: #B23B33; }
+.status-danger { color: #B23B33; }
 
 .act-card-title {
-  font-size: 29rpx;
-  font-weight: 700;
-  color: #1e293b;
-  line-height: 1.4;
-  margin-bottom: 14rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1D2129;
+  line-height: 1.5;
+  margin-bottom: 16rpx;
 }
 
 .act-card-row {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  font-size: 24rpx;
-  color: #475569;
-  margin-bottom: 8rpx;
+  font-size: 23rpx;
+  color: #6B7280;
+  margin-bottom: 10rpx;
 }
 
 .row-svg {
   width: 26rpx;
   height: 26rpx;
-  fill: #64748b;
+  fill: #9AA1AB;
 }
 
 .row-text {
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 底部：名额进度 + 积分 */
+.act-bottom-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24rpx;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F1EEE7;
+}
+
+.quota-box {
+  flex: 1;
+  min-width: 0;
+}
+
+.quota-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+}
+
+.quota-text {
+  font-size: 22rpx;
+  color: #8A9099;
+  font-variant-numeric: tabular-nums;
+}
+
+.waitlist-hint {
+  font-size: 20rpx;
+  color: #A06A17;
+}
+
+.quota-unlimited {
+  font-size: 20rpx;
+  color: #0E6A4E;
 }
 
 .act-progress-track {
-  height: 8rpx;
-  background-color: #f0f2f5;
-  border-radius: 4rpx;
+  height: 6rpx;
+  background-color: #F0EDE6;
+  border-radius: 3rpx;
   overflow: hidden;
-  margin: 18rpx 0 12rpx;
+  max-width: 300rpx;
 }
 
 .act-progress-fill {
   height: 100%;
-  background-color: #2563eb;
-  border-radius: 4rpx;
+  background-color: #0E6A4E;
+  border-radius: 3rpx;
   transition: width 0.3s ease;
 }
 
 .act-progress-fill.full {
-  background-color: #f59e0b;
-}
-
-.act-bottom-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 24rpx;
-}
-
-.enrolled-quota {
-  color: #64748b;
-  font-weight: 500;
-}
-
-.waitlist-hint {
-  color: #f59e0b;
-  margin-left: 6rpx;
+  background-color: #A06A17;
 }
 
 .points-val {
-  color: #f59e0b;
+  flex-shrink: 0;
+  font-size: 32rpx;
   font-weight: 700;
-  font-size: 28rpx;
-}
-
-/* 空状态 */
-
-
-
-/* 悬浮 AI 智能客服入口 */
-.floating-ai-btn {
-  position: fixed;
-  right: 32rpx;
-  bottom: 140rpx;
-  z-index: 99;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 104rpx;
-  height: 104rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  box-shadow: 0 8rpx 28rpx rgba(37, 99, 235, 0.45);
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.floating-ai-btn:active {
-  transform: scale(0.92);
-}
-
-.ai-pulse-ring {
-  position: absolute;
-  top: -6rpx;
-  left: -6rpx;
-  right: -6rpx;
-  bottom: -6rpx;
-  border-radius: 50%;
-  border: 2px solid rgba(59, 130, 246, 0.5);
-  animation: aiRingPulse 2.4s infinite ease-out;
-  pointer-events: none;
-}
-
-@keyframes aiRingPulse {
-  0% { transform: scale(1); opacity: 0.8; }
-  70% { transform: scale(1.28); opacity: 0; }
-  100% { transform: scale(1.28); opacity: 0; }
-}
-
-.ai-btn-icon {
-  font-size: 38rpx;
+  color: #A06A17;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.ai-btn-label {
-  font-size: 18rpx;
-  font-weight: 700;
-  color: #ffffff;
-  margin-top: 2rpx;
-  letter-spacing: 0.5rpx;
+.points-plus {
+  font-size: 24rpx;
+  margin-right: 2rpx;
 }
 
-/* 顶部消息通知铃铛按钮 */
-.notice-quick-btn {
-  position: relative;
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 18rpx;
-  background-color: #f1f5f9;
+.points-unit {
+  font-size: 20rpx;
+  font-weight: 400;
+  color: #8A9099;
+  margin-left: 6rpx;
+}
+
+/* ============ 悬浮 AI 客服 ============ */
+.floating-ai-btn {
+  position: fixed;
+  right: 32rpx;
+  bottom: calc(32rpx + var(--window-bottom, 50px) + env(safe-area-inset-bottom, 0px));
+  z-index: 99;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  margin-left: 14rpx;
-  transition: all 0.2s ease;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background-color: #1D2129;
+  box-shadow: 0 12rpx 32rpx rgba(29, 33, 41, 0.28);
 }
 
-.notice-quick-btn:active {
-  transform: scale(0.92);
-  background-color: #e2e8f0;
-}
-
-.bell-svg {
-  width: 38rpx;
-  height: 38rpx;
-  fill: #475569;
-}
-
-.bell-badge {
-  position: absolute;
-  top: -6rpx;
-  right: -6rpx;
-  min-width: 28rpx;
-  height: 28rpx;
-  line-height: 28rpx;
-  padding: 0 6rpx;
-  background-color: #ef4444;
-  color: #ffffff;
-  font-size: 18rpx;
-  font-weight: 700;
-  border-radius: 14rpx;
-  text-align: center;
-  border: 2rpx solid #ffffff;
-  box-shadow: 0 2rpx 8rpx rgba(239, 68, 68, 0.4);
+.floating-ai-btn:active {
+  transform: scale(0.93);
 }
 </style>

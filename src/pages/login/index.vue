@@ -76,42 +76,37 @@ const handleLogin = async () => {
 
 <template>
   <view class="login-wrapper">
-    <!-- 品牌图标与系统标语 -->
+    <!-- 品牌区 -->
     <view class="brand-hero-section">
       <view class="brand-logo-circle">
-        <!-- 矢量校徽/学位帽图标 -->
         <svg viewBox="0 0 24 24" class="logo-svg">
           <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
         </svg>
       </view>
-      <text class="brand-title">EduPoint 学生端</text>
-      <text class="brand-sub">校园第二课堂活动积分服务</text>
+      <text class="brand-title">EduPoint</text>
+      <text class="brand-sub">校园第二课堂 · 活动积分服务</text>
     </view>
 
     <!-- 登录表单 -->
     <view class="login-form">
-      <view class="input-field-wrap">
-        <view class="field-icon">
-          <uni-icons type="person" size="18" color="#64748b" />
-        </view>
+      <view class="field-group">
+        <text class="field-label">学号</text>
         <input
           v-model="studentNo"
           class="field-input"
           type="text"
-          placeholder="请输入本人学号 (例: 2023010401)"
+          placeholder="请输入本人学号"
           placeholder-class="input-placeholder"
         />
       </view>
 
-      <view class="input-field-wrap">
-        <view class="field-icon">
-          <uni-icons type="locked" size="18" color="#64748b" />
-        </view>
+      <view class="field-group">
+        <text class="field-label">密码</text>
         <input
           v-model="password"
           class="field-input"
           type="password"
-          placeholder="请输入统一认证密码"
+          placeholder="统一认证密码"
           placeholder-class="input-placeholder"
           @confirm="handleLogin"
         />
@@ -123,33 +118,33 @@ const handleLogin = async () => {
         :disabled="loading"
         @click="handleLogin"
       >
-        {{ loading ? '学籍校验中...' : '安全认证并登录' }}
+        {{ loading ? '校验中...' : '登录' }}
       </button>
+
+      <!-- 游客出口：401 被 reLaunch 到本页时页面栈已清空，必须提供不登录的离开路径 -->
+      <view class="guest-exit-row" @click="browseAsGuest">
+        <text class="guest-exit-txt">暂不登录，先逛逛</text>
+      </view>
     </view>
 
-    <!-- 业务学工须知卡片 -->
+    <!-- 使用须知 -->
     <view class="auth-notice-card">
-      <text class="notice-title">学籍账号使用须知</text>
+      <text class="notice-title">使用须知</text>
       <text class="notice-body">
-        本平台依托学校教务学工系统统一授权，不支持自主注册和线上密码找回。初始密码为证件后六位。如因代刷卡违规被系统冻结或遗忘密码，请携带学生证前往学院学工组核验处理。
+        本平台依托学校教务学工系统统一授权，不支持自主注册与线上找回密码。初始密码为证件后六位；如因代刷卡违规被冻结或遗忘密码，请携带学生证前往学院学工组处理。
       </text>
     </view>
 
-    <!-- 游客出口：401 被 reLaunch 到本页时页面栈已清空，必须提供不登录的离开路径 -->
-    <view class="guest-exit-row" @click="browseAsGuest">
-      <text class="guest-exit-txt">先随便看看，暂不登录</text>
-    </view>
-
-    <!-- 快捷演示填充按钮 -->
+    <!-- 演示账号 -->
     <view class="quick-prefill-wrap" v-if="isDemoMode">
-      <view class="prefill-title">快捷体验（演示环境默认密码 123456）：</view>
+      <text class="prefill-title">演示账号 · 密码 123456</text>
       <view class="prefill-btns-row">
-        <button class="prefill-btn active-gold" @click="fillStudent('2023010401')">
-          演示账号：张晓明
-        </button>
-        <button class="prefill-btn" @click="fillStudent('20220101')">
-          演示账号：张伟
-        </button>
+        <view class="prefill-btn" @click="fillStudent('2023010401')">
+          张晓明
+        </view>
+        <view class="prefill-btn" @click="fillStudent('20220101')">
+          张伟
+        </view>
       </view>
     </view>
   </view>
@@ -157,155 +152,174 @@ const handleLogin = async () => {
 
 <style scoped>
 .login-wrapper {
-  padding: 40rpx 48rpx 60rpx;  display: flex;
+  padding: 32rpx 56rpx 24rpx;
+  display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  background-color: #ffffff;
+  min-height: calc(100vh - var(--window-top, 0px));
+  background-color: #F5F3EE;
   box-sizing: border-box;
 }
 
+/* ============ 品牌区 ============ */
 .brand-hero-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin: 40rpx 0 60rpx;
+  align-items: flex-start;
+  margin: 32rpx 0 44rpx;
 }
 
 .brand-logo-circle {
-  width: 112rpx;
-  height: 112rpx;
-  background-color: #2563eb;
-  border-radius: 24rpx;
-  margin-bottom: 28rpx;
+  width: 120rpx;
+  height: 120rpx;
+  background-color: #0E6A4E;
+  border-radius: 32rpx;
+  margin-bottom: 32rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 24rpx rgba(64, 158, 255, 0.28);
 }
 
 .logo-svg {
   width: 60rpx;
   height: 60rpx;
-  fill: #ffffff;
+  fill: #F6F3EC;
 }
 
 .brand-title {
-  font-size: 40rpx;
+  font-size: 52rpx;
   font-weight: 700;
-  color: #1e293b;
-  line-height: 1.3;
+  color: #1D2129;
+  line-height: 1.2;
+  letter-spacing: -0.5rpx;
 }
 
 .brand-sub {
-  font-size: 26rpx;
-  color: #64748b;
-  margin-top: 10rpx;
+  font-size: 25rpx;
+  color: #8A9099;
+  margin-top: 14rpx;
+  letter-spacing: 1rpx;
 }
 
+/* ============ 表单 ============ */
 .login-form {
-  margin-top: 20rpx;
+  margin-top: 8rpx;
 }
 
-.input-field-wrap {
-  position: relative;
-  margin-bottom: 32rpx;
-  display: flex;
-  align-items: center;
+.field-group {
+  margin-bottom: 30rpx;
 }
 
-.field-icon {
-  position: absolute;
-  left: 24rpx;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.field-label {
+  display: block;
+  font-size: 23rpx;
+  font-weight: 500;
+  color: #7A818B;
+  margin-bottom: 12rpx;
+  letter-spacing: 0.5rpx;
 }
 
 .field-input {
   width: 100%;
-  height: 88rpx;
-  padding: 0 28rpx 0 76rpx;
-  border: 2rpx solid #e2e8f0;
-  border-radius: 8rpx;
-  font-size: 28rpx;
-  color: #1e293b;
-  background-color: #f8fafc;
+  height: 92rpx;
+  padding: 0 26rpx;
+  border: 1rpx solid #E6E2DA;
+  border-radius: 18rpx;
+  font-size: 29rpx;
+  color: #1D2129;
+  background-color: #FFFFFF;
   box-sizing: border-box;
   transition: border-color 0.2s;
 }
 
 .field-input:focus {
-  border-color: #2563eb;
-  background-color: #ffffff;
+  border-color: #0E6A4E;
 }
 
 .input-placeholder {
-  color: #a8abb2;
-  font-size: 28rpx;
+  color: #B4B9C0;
+  font-size: 27rpx;
 }
 
 .submit-login-btn {
   width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  background-color: #2563eb;
-  color: #ffffff;
+  height: 92rpx;
+  line-height: 92rpx;
+  background-color: #0E6A4E;
+  color: #FFFFFF;
   border: none;
-  border-radius: 8rpx;
+  border-radius: 18rpx;
   font-size: 30rpx;
   font-weight: 600;
-  margin-top: 16rpx;
-  transition: background-color 0.2s;
+  letter-spacing: 4rpx;
+  margin-top: 12rpx;
+}
+
+.submit-login-btn::after {
+  border: none;
 }
 
 .submit-login-btn:active {
-  background-color: #1d4ed8;
+  background-color: #0B563F;
 }
 
-.auth-notice-card {
-  margin-top: 48rpx;
-  background-color: #f4f4f5;
-  border: 2rpx solid #e9e9eb;
-  border-radius: 8rpx;
-  padding: 24rpx;
-  box-sizing: border-box;
-}
-
-.notice-title {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #1e293b;
-  line-height: 1.6;
-}
-
-.notice-body {
-  font-size: 24rpx;
-  color: #475569;
-  line-height: 1.7;
+.submit-login-btn[disabled] {
+  background-color: #7FA899;
+  color: #F2F6F4;
 }
 
 .guest-exit-row {
-  margin-top: 28rpx;
+  margin-top: 22rpx;
   display: flex;
   justify-content: center;
 }
+
 .guest-exit-txt {
-  font-size: 26rpx;
-  color: #2563eb;
-  padding: 8rpx 24rpx;
+  font-size: 25rpx;
+  color: #8A9099;
+  padding: 10rpx 24rpx;
 }
 
+.guest-exit-txt:active {
+  color: #0E6A4E;
+}
+
+/* ============ 使用须知 ============ */
+.auth-notice-card {
+  margin-top: 30rpx;
+  background-color: #EFECE4;
+  border-radius: 18rpx;
+  padding: 26rpx 28rpx;
+}
+
+.notice-title {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #7A818B;
+  letter-spacing: 1rpx;
+  margin-bottom: 10rpx;
+}
+
+.notice-body {
+  font-size: 23rpx;
+  color: #6B7280;
+  line-height: 1.75;
+}
+
+/* ============ 演示账号 ============ */
 .quick-prefill-wrap {
   margin-top: auto;
-  padding-top: 36rpx;
-  text-align: center;
+  padding-top: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .prefill-title {
-  font-size: 22rpx;
-  color: #64748b;
-  margin-bottom: 16rpx;
+  font-size: 21rpx;
+  color: #A2A8B0;
+  letter-spacing: 0.5rpx;
 }
 
 .prefill-btns-row {
@@ -315,29 +329,22 @@ const handleLogin = async () => {
 }
 
 .prefill-btn {
-  background: #ffffff;
-  border: 2rpx solid #e2e8f0;
-  color: #475569;
+  background-color: transparent;
+  border: 1rpx solid #DAD5CA;
+  color: #6B7280;
   font-size: 23rpx;
   height: 64rpx;
-  line-height: 60rpx;
-  border-radius: 32rpx;
-  display: inline-flex;
+  line-height: 62rpx;
+  border-radius: 999rpx;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 24rpx;
-  margin: 0;
-}
-
-.prefill-btn.active-gold {
-  border-color: #f7ba2a;
-  color: #b88230;
-  background-color: #fffbeb;
+  padding: 0 30rpx;
 }
 
 .prefill-btn:active {
-  background-color: #f8fafc;
-  color: #2563eb;
-  border-color: #c6e2ff;
+  background-color: #EFECE4;
+  color: #0E6A4E;
+  border-color: #0E6A4E;
 }
 </style>
